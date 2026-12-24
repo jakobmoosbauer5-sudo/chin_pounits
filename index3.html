@@ -1,0 +1,3045 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Kaiserliche Schriftrolle der Punkte</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+:root{
+  --paper:#f5ecda;
+  --paper-dark:#e6d3af;
+  --card:#fff9ee;
+  --red-deep:#7c1111;
+  --red:#9e1b1b;
+  --red-light:#be2828;
+  --gold-dark:#785817;
+  --gold:#c4973b;
+  --gold-light:#fae392;
+  --gold-bright:#fff1b0;
+  --jade-deep:#18442a;
+  --jade:#2d6a45;
+  --jade-light:#529a6e;
+  --wood-dark:#2b1408;
+  --wood:#4a2613;
+  --wood-light:#784525;
+  --ink:#20140e;
+  --shadow-warm:rgba(43,20,8,0.22);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:24px 10px;
+  background:#dfd0b2 repeating-linear-gradient(45deg,transparent 0 8px,rgba(180,135,50,0.07) 8px 10px),
+             radial-gradient(ellipse at 50% 20%, #ebe0c8 0%, #d4bf9c 100%);
+  color:var(--ink);
+  font-family:Almendra,"Book Antiqua",Georgia,serif;
+  min-height:100vh;
+}
+.scroll-wrap{max-width:1080px;margin:auto}
+
+/* Feuerwerk-Canvas */
+#fxCanvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:9999;
+}
+
+/* Kaiserliche Schriftrollen-Stäbe oben & unten */
+.rod-imperial{
+  height:36px;
+  background:linear-gradient(180deg,#1f0c04 0%,#5a2e16 30%,#874b26 50%,#5a2e16 70%,#1f0c04 100%);
+  position:relative;
+  margin:0 24px;
+  z-index:2;
+  box-shadow:0 8px 18px var(--shadow-warm), inset 0 2px 2px rgba(255,255,255,0.2);
+  border-radius:3px;
+}
+.rod-imperial::before, .rod-imperial::after{
+  content:"";
+  position:absolute;
+  top:-9px;
+  width:26px;
+  height:54px;
+  background:radial-gradient(circle at 40% 30%, var(--gold-bright) 0%, var(--gold) 45%, var(--gold-dark) 85%, #3a2608 100%);
+  border:3px solid var(--wood-dark);
+  border-radius:6px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.45), inset 0 1px 3px rgba(255,255,255,0.6);
+}
+.rod-imperial::before{left:-24px}
+.rod-imperial::after{right:-24px}
+
+/* Pergamentfläche mit edlem Rand */
+.paper{
+  background:var(--paper) radial-gradient(rgba(180,135,50,0.14) 1px, transparent 1.5px) 0 0/10px 10px;
+  border:5px solid var(--red-deep);
+  box-shadow:inset 0 0 45px rgba(120,70,30,0.25), 0 12px 30px rgba(40,15,5,0.35);
+  outline:3px solid var(--gold);
+  outline-offset:-12px;
+  padding:32px 26px;
+  margin:0 20px;
+  position:relative;
+}
+.corner-svg{position:absolute;width:64px;height:64px;pointer-events:none}
+.c-tl{top:14px;left:14px}
+.c-tr{top:14px;right:14px;transform:scaleX(-1)}
+.c-bl{bottom:14px;left:14px;transform:scaleY(-1)}
+.c-br{bottom:14px;right:14px;transform:scale(-1)}
+
+/* Header mit Laternen & kaiserlichem Siegel */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  text-align:center;
+  margin-bottom:12px;
+}
+.lantern-svg{
+  width:84px;
+  height:170px;
+  flex:none;
+  transform-origin:top center;
+  animation:swayLantern 5.5s ease-in-out infinite alternate;
+  filter:drop-shadow(0 6px 8px rgba(90,20,10,0.3));
+}
+.lantern-right{animation-delay:-2.75s}
+@keyframes swayLantern{
+  0%{transform:rotate(-4deg)}
+  100%{transform:rotate(4deg)}
+}
+@media(prefers-reduced-motion:reduce){.lantern-svg{animation:none}}
+
+.header-center{flex:1;display:flex;flex-direction:column;align-items:center}
+.seal-svg{
+  width:105px;
+  height:105px;
+  filter:drop-shadow(0 6px 10px rgba(80,10,10,0.45));
+  margin-bottom:4px;
+}
+h1{
+  color:var(--red-deep);
+  margin:4px 0 2px;
+  font-size:clamp(1.7rem,4.6vw,2.9rem);
+  text-shadow:1px 1px 0 rgba(255,245,220,0.8), 2px 3px 6px rgba(90,20,10,0.3);
+  letter-spacing:1px;
+}
+.sub-title{
+  font-size:1.05rem;
+  color:var(--gold-dark);
+  font-style:italic;
+  margin-bottom:6px;
+  letter-spacing:0.5px;
+}
+
+/* Obere Schriftrollen-Buttons */
+.bar-silk{
+  display:flex;
+  flex-wrap:wrap;
+  gap:28px;
+  justify-content:center;
+  margin:18px 0 20px;
+}
+.btn-silk{
+  position:relative;
+  min-width:155px;
+  padding:12px 22px;
+  border:none;
+  cursor:pointer;
+  font-family:inherit;
+  font-size:1.02rem;
+  font-weight:700;
+  color:var(--ink);
+  background:linear-gradient(180deg,#fffdf7 0%,#faeed2 25%,#f1ddb0 80%,#e6caa0 100%);
+  border-top:3px solid var(--gold);
+  border-bottom:3px solid var(--gold);
+  box-shadow:inset 0 2px 4px rgba(255,255,255,0.7),
+             inset 0 -3px 6px rgba(120,70,20,0.2),
+             inset 14px 0 12px -9px rgba(80,40,15,0.45),
+             inset -14px 0 12px -9px rgba(80,40,15,0.45),
+             0 5px 12px rgba(50,25,10,0.22);
+  transition:all 0.22s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin:0 8px;
+}
+.btn-silk:hover{
+  transform:translateY(-2px);
+  box-shadow:inset 0 2px 4px rgba(255,255,255,0.8),
+             inset 0 -3px 6px rgba(120,70,20,0.25),
+             inset 14px 0 12px -9px rgba(80,40,15,0.5),
+             inset -14px 0 12px -9px rgba(80,40,15,0.5),
+             0 8px 16px rgba(50,25,10,0.3);
+}
+.btn-silk:active{transform:translateY(1px)}
+.btn-silk:disabled{opacity:0.55;cursor:not-allowed;transform:none}
+.btn-silk::before, .btn-silk::after{
+  content:"";
+  position:absolute;
+  top:-7px;
+  bottom:-7px;
+  width:13px;
+  background:linear-gradient(180deg,
+    var(--gold-bright) 0%, var(--gold) 15%, var(--gold-dark) 24%,
+    var(--wood-dark) 25%, var(--wood-light) 40%, var(--wood-dark) 60%,
+    var(--gold-dark) 76%, var(--gold) 85%, var(--gold-bright) 100%
+  );
+  border-radius:3px;
+  box-shadow:0 3px 6px rgba(0,0,0,0.35);
+}
+.btn-silk::before{left:-10px}
+.btn-silk::after{right:-10px}
+
+.btn-silk.on{
+  background:linear-gradient(180deg,#9e1b1b 0%,#7c1111 60%,#540909 100%);
+  color:#fff7d9;
+  border-top-color:var(--gold-light);
+  border-bottom-color:var(--gold-light);
+  text-shadow:0 1px 2px rgba(0,0,0,0.6);
+  box-shadow:inset 0 2px 4px rgba(255,200,100,0.4),
+             inset 0 -3px 6px rgba(0,0,0,0.4),
+             inset 14px 0 12px -9px rgba(0,0,0,0.5),
+             inset -14px 0 12px -9px rgba(0,0,0,0.5),
+             0 6px 14px rgba(90,15,15,0.35);
+}
+
+/* Einklappbarer YouTube-Mini-Player */
+.yt-mini-wrap{
+  max-width:340px;
+  margin:0 auto 18px;
+  background:linear-gradient(180deg,#fffaf0 0%,#f2e2be 100%);
+  border:3px solid var(--gold);
+  border-radius:6px;
+  box-shadow:0 8px 20px var(--shadow-warm);
+  overflow:hidden;
+  transition:all 0.25s ease;
+}
+.yt-mini-wrap.minimized{
+  position:fixed;
+  bottom:10px;
+  right:10px;
+  width:210px;
+  z-index:200;
+}
+.yt-mini-wrap.minimized .yt-frame-box{
+  width:1px;
+  height:1px;
+  opacity:0.01;
+  overflow:hidden;
+  margin:0;
+}
+.yt-mini-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 10px;
+  background:linear-gradient(180deg,#8b1414 0%,#5e0909 100%);
+  color:#fff6d6;
+  font-size:0.85rem;
+  font-weight:700;
+}
+.yt-mini-head button{
+  background:rgba(255,244,190,0.2);
+  border:1px solid var(--gold-light);
+  color:#fff6d6;
+  font:inherit;
+  font-size:0.75rem;
+  padding:2px 8px;
+  cursor:pointer;
+  border-radius:3px;
+}
+.yt-mini-head button:hover{background:rgba(255,244,190,0.35)}
+.yt-frame-box{
+  display:flex;
+  justify-content:center;
+  background:#1a0c06;
+  padding:4px;
+}
+
+/* Aufsteiger des Tages Banner */
+.climber-banner{
+  background:linear-gradient(135deg, rgba(250,230,170,0.95) 0%, rgba(255,248,225,0.98) 50%, rgba(240,215,150,0.95) 100%);
+  border:3px solid var(--gold);
+  box-shadow:inset 0 0 15px rgba(180,120,30,0.18), 0 5px 14px rgba(60,30,10,0.18);
+  margin:14px auto 22px;
+  padding:12px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  position:relative;
+  border-radius:4px;
+}
+.climber-badge{width:44px;height:44px;flex:none}
+.climber-content{text-align:center}
+.climber-title{
+  color:var(--red-deep);
+  font-weight:700;
+  font-size:1.15rem;
+  letter-spacing:0.5px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.climber-detail{font-size:0.95rem;color:var(--ink);margin-top:2px}
+
+/* Überschriften */
+h2{
+  color:var(--red-deep);
+  text-align:center;
+  font-size:1.65rem;
+  margin:24px 0 14px;
+  position:relative;
+  padding-bottom:10px;
+}
+h2::after{
+  content:"";
+  position:absolute;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:180px;
+  height:4px;
+  background:radial-gradient(ellipse at center, var(--gold) 0%, var(--gold-dark) 70%, transparent 100%);
+  border-radius:2px;
+}
+
+/* Ehrentafel (Top-3-Podest) */
+.podium-container{margin:18px 0 28px;padding:12px 6px}
+.podium{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  align-items:end;
+  text-align:center;
+}
+.podium-step{
+  min-height:0;
+  background:none;
+  border:0;
+  box-shadow:none;
+  padding:0;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+}
+.who{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding-bottom:8px;
+  min-height:190px;
+  justify-content:flex-end;
+}
+.who .av{margin-bottom:6px}
+.p1 .who .av{width:100px;height:100px;border-color:#e6b43e;box-shadow:0 0 16px rgba(230,180,62,0.55)}
+.p2 .who .av{border-color:#b8c0c8}
+.p3 .who .av{border-color:#b87344}
+.block{
+  align-self:stretch;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:2.4rem;
+  font-weight:700;
+  color:#3a2205;
+  border:3px solid #8f6314;
+  border-top-width:10px;
+  border-radius:5px 5px 0 0;
+  box-shadow:inset 0 -12px 18px rgba(60,30,5,.25),0 8px 16px var(--shadow-warm);
+}
+.p1 .block{height:150px;background:linear-gradient(#fff1b0,#d9a73b)}
+.p2 .block{height:95px;background:linear-gradient(#fff,#b9c0c8);border-color:#7a848f}
+.p3 .block{height:58px;background:linear-gradient(#f8dcc4,#bd7b50);border-color:#85502e}
+.podium-medallion{
+  width:54px;
+  height:54px;
+  margin-bottom:8px;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+}
+.podium-name{
+  font-weight:700;
+  font-size:1.15rem;
+  color:var(--ink);
+  margin-bottom:4px;
+  word-break:break-word;
+}
+.podium-score{
+  font-size:1.8rem;
+  font-weight:700;
+  color:var(--red-deep);
+  line-height:1;
+  text-shadow:0 1px 1px rgba(255,255,255,0.7);
+}
+.podium-empty{
+  font-style:italic;
+  color:#8a7258;
+  margin:auto 0;
+  font-size:0.95rem;
+}
+
+/* Pergament-Urkunden (Belohnungen, Regeln, Übersetzer) */
+.parchment-charter{
+  background:linear-gradient(135deg,#fcf7eb 0%,#faefd4 50%,#f1e1ba 100%);
+  border:3px solid var(--gold);
+  box-shadow:inset 0 0 25px rgba(140,90,30,0.18), 0 8px 18px rgba(60,30,10,0.18);
+  padding:16px 20px;
+  margin:18px 0;
+  position:relative;
+  border-radius:4px;
+}
+.charter-summary{
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:12px;
+  font-size:1.25rem;
+  font-weight:700;
+  color:var(--red-deep);
+  user-select:none;
+}
+.charter-summary::-webkit-details-marker{display:none}
+.charter-summary::marker{display:none}
+.wax-seal-icon{
+  width:42px;
+  height:42px;
+  flex:none;
+  filter:drop-shadow(0 3px 5px rgba(100,20,10,0.4));
+}
+.charter-content{
+  margin-top:14px;
+  padding-top:14px;
+  border-top:2px dashed var(--gold);
+  text-align:center;
+}
+.off summary span::after{content:" (für Besucher ausgeblendet)";font-size:.8rem;opacity:0.8}
+
+.rules-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.rule-col h4{
+  margin:0 0 8px;
+  color:var(--red-deep);
+  font-size:1.05rem;
+  border-bottom:1px solid var(--gold);
+  padding-bottom:4px;
+  text-align:center;
+}
+.rule-list{list-style:none;padding:0;margin:0}
+.rule-list li{
+  padding:4px 0;
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:8px;
+  font-size:0.95rem;
+}
+.rule-pts{
+  font-weight:700;
+  min-width:38px;
+  padding:1px 6px;
+  border-radius:3px;
+  text-align:center;
+}
+.rule-pts.pos{background:rgba(45,106,69,0.15);color:var(--jade-deep);border:1px solid var(--jade-light)}
+.rule-pts.neg{background:rgba(158,27,27,0.15);color:var(--red-deep);border:1px solid var(--red-light)}
+
+/* Belohnungs-Liste */
+.rewards-display-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:12px;
+  margin-top:10px;
+}
+.reward-card{
+  background:rgba(255,255,255,0.72);
+  border:2px solid var(--gold);
+  padding:10px 12px;
+  border-radius:4px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  box-shadow:0 3px 6px rgba(0,0,0,0.06);
+  text-align:left;
+}
+.reward-card-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.reward-card-title{font-weight:700;font-size:1.05rem;color:var(--red-deep)}
+.reward-cost-tag{
+  background:var(--gold-dark);
+  color:#fffef5;
+  font-weight:700;
+  font-size:0.85rem;
+  padding:2px 8px;
+  border-radius:10px;
+  white-space:nowrap;
+}
+.reward-card-desc{font-size:0.9rem;color:var(--ink);opacity:0.85}
+
+/* Kaiserlicher Übersetzer */
+.translator-box{
+  max-width:680px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.translator-controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  justify-content:center;
+  align-items:center;
+}
+.translator-result-card{
+  background:linear-gradient(135deg,#fffef9 0%,#f9eed2 100%);
+  border:2px solid var(--red-deep);
+  outline:1px solid var(--gold);
+  outline-offset:-5px;
+  border-radius:4px;
+  padding:16px 20px;
+  min-height:92px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  box-shadow:inset 0 0 18px rgba(140,90,30,0.12);
+}
+.translator-output{
+  font-size:clamp(1.7rem,4vw,2.6rem);
+  font-weight:700;
+  color:var(--red-deep);
+  font-family:"Noto Serif SC", Almendra, "Songti SC", "Microsoft YaHei", serif;
+  line-height:1.35;
+  word-break:break-word;
+}
+.translator-sub{
+  font-size:0.88rem;
+  color:#6c5238;
+  font-style:italic;
+}
+
+/* Such- und Filterleiste */
+.filter-bar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+  align-items:center;
+  margin:20px 0 16px;
+}
+.filter-bar>*{width:260px;max-width:100%;height:46px;text-align:center;text-align-last:center}
+.input-silk{
+  font:inherit;
+  padding:8px 14px;
+  border:2px solid var(--gold);
+  background:linear-gradient(180deg,#fffdf9 0%,#fbf2dd 100%);
+  color:var(--ink);
+  border-radius:2px;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,0.1);
+}
+.input-silk:focus{outline:3px solid var(--gold-dark);background:#ffffff}
+
+/* Mitgliedskarten Grid & Edle Rang-Karten */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(295px,1fr));
+  gap:20px;
+}
+.card{
+  background:linear-gradient(180deg,#fffcf5 0%,#faf1de 100%);
+  border:3px solid var(--wood-light);
+  box-shadow:inset 0 0 0 2px var(--card),
+             inset 0 0 0 4px var(--gold),
+             0 8px 18px var(--shadow-warm);
+  padding:18px 16px 16px;
+  min-width:0;
+  position:relative;
+  border-radius:6px;
+  display:flex;
+  flex-direction:column;
+  transition:transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover{
+  transform:translateY(-3px);
+  box-shadow:inset 0 0 0 2px var(--card),
+             inset 0 0 0 4px var(--gold-dark),
+             0 14px 26px rgba(45,20,5,0.3);
+}
+/* Top 3 Gold/Silber/Bronze Rahmen */
+.card.rank-gold{
+  background:linear-gradient(165deg,#fffdf3 0%,#fdf2cf 55%,#f6e1a2 100%);
+  border:4px solid #b58017;
+  box-shadow:inset 0 0 0 2px #fff8df,
+             inset 0 0 0 5px #e6b84c,
+             0 10px 26px rgba(155,105,15,0.35);
+}
+.card.rank-silver{
+  background:linear-gradient(165deg,#ffffff 0%,#f3f5f8 55%,#e4e8ed 100%);
+  border:4px solid #7c858e;
+  box-shadow:inset 0 0 0 2px #ffffff,
+             inset 0 0 0 5px #c4cbd3,
+             0 10px 22px rgba(70,80,95,0.28);
+}
+.card.rank-bronze{
+  background:linear-gradient(165deg,#fff9f4 0%,#f6e6d9 55%,#ebd0bb 100%);
+  border:4px solid #8a4f28;
+  box-shadow:inset 0 0 0 2px #fff4eb,
+             inset 0 0 0 5px #c8875b,
+             0 10px 22px rgba(110,60,25,0.28);
+}
+/* Warn-Umrandung bei Minuspunkten */
+.card.neg-card{
+  background:linear-gradient(180deg,#fff7f7 0%,#fae5e5 100%);
+  border:4px solid #9e1b1b;
+  box-shadow:inset 0 0 0 2px #fff0f0,
+             inset 0 0 0 4px #d44343,
+             0 8px 22px rgba(145,20,20,0.38);
+}
+.card-crown-ribbon{
+  position:absolute;
+  top:-13px;
+  left:50%;
+  transform:translateX(-50%);
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 12px;
+  border-radius:14px;
+  font-size:0.78rem;
+  font-weight:700;
+  letter-spacing:0.4px;
+  box-shadow:0 3px 8px rgba(0,0,0,0.28);
+  white-space:nowrap;
+}
+.card.rank-gold .card-crown-ribbon{background:linear-gradient(180deg,#fff2b2,#d19724);color:#3a2205;border:1.5px solid #78530a}
+.card.rank-silver .card-crown-ribbon{background:linear-gradient(180deg,#ffffff,#aeb6bf);color:#222830;border:1.5px solid #59626b}
+.card.rank-bronze .card-crown-ribbon{background:linear-gradient(180deg,#fde4d2,#ba7347);color:#2c1406;border:1.5px solid #6e3a1a}
+
+.card-top{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  margin-bottom:8px;
+  margin-top:4px;
+}
+.member-meta{flex:1;min-width:0}
+.member-name{
+  font-weight:700;
+  font-size:1.25rem;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+  line-height:1.2;
+}
+.tier-pill{
+  display:inline-block;
+  margin-top:4px;
+  padding:2px 9px;
+  border-radius:12px;
+  font-size:0.78rem;
+  font-weight:700;
+  letter-spacing:0.3px;
+  border:1px solid rgba(0,0,0,0.18);
+}
+.tier-meister{background:linear-gradient(135deg,#fff1b0,#d99a26);color:#3d2204;border-color:#8a5d0c}
+.tier-grossmeister{background:linear-gradient(135deg,#6f1e51,#4b1136);color:#fff2cc;border-color:#c4973b}
+.tier-drache{background:linear-gradient(135deg,#9e1b1b,#680c0c);color:#fff2cc;border-color:#c4973b}
+.tier-gelehrter{background:linear-gradient(135deg,#2d6a45,#18442a);color:#f3fff6;border-color:#74b88d}
+.tier-lehrling{background:linear-gradient(135deg,#ede0c6,#d6c096);color:#422c16;border-color:#a68852}
+.tier-mahnung{background:linear-gradient(135deg,#8a1212,#4d0606);color:#ffdada;border-color:#ff7b7b}
+
+.rank-badge{
+  background:linear-gradient(180deg,var(--red) 0%,var(--red-deep) 100%);
+  color:#fff5d6;
+  padding:3px 10px;
+  border:2px solid var(--gold);
+  box-shadow:0 2px 4px rgba(0,0,0,0.25);
+  font-size:0.85rem;
+  font-weight:700;
+  white-space:nowrap;
+}
+.card-score{
+  font-size:2.35rem;
+  font-weight:700;
+  text-align:center;
+  color:var(--red-deep);
+  line-height:1.1;
+  margin:4px 0 6px;
+  text-shadow:0 1px 1px rgba(255,255,255,0.8);
+}
+.card-score.neg{color:#7c1111}
+
+/* Fortschrittsleiste */
+.track{
+  height:12px;
+  border:2px solid var(--wood-light);
+  background:#ebdcc0;
+  border-radius:3px;
+  overflow:hidden;
+  margin-bottom:10px;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,0.2);
+}
+.fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--gold-dark) 0%,var(--gold) 50%,var(--red) 100%);
+  transition:width 0.4s ease;
+}
+.fill.neg{background:linear-gradient(90deg,#5a2e16 0%,#9e1b1b 100%)}
+
+/* Strafen-Warnung auf der Personenkarte */
+.penalty-warning-box{
+  background:linear-gradient(135deg,#7c1111 0%,#540909 100%);
+  border:2px solid var(--gold-light);
+  color:#fff5d6;
+  padding:10px 12px;
+  margin:8px 0;
+  border-radius:4px;
+  box-shadow:0 4px 10px rgba(100,10,10,0.35);
+  animation:pulseWarn 3s ease-in-out infinite alternate;
+}
+@keyframes pulseWarn{
+  0%{box-shadow:0 0 6px rgba(158,27,27,0.4)}
+  100%{box-shadow:0 0 14px rgba(210,35,35,0.75)}
+}
+.penalty-warning-header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-weight:700;
+  font-size:0.95rem;
+  color:var(--gold-bright);
+}
+.penalty-warning-header svg{width:20px;height:20px;flex:none}
+.penalty-warning-title{margin-top:3px;font-size:1.05rem;font-weight:700}
+.penalty-warning-desc{font-size:0.85rem;opacity:0.9;margin-top:2px}
+.penalty-actions-admin{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.btn-penalty-resolve{
+  background:linear-gradient(180deg,#fffaf0 0%,#eeddb8 100%);
+  border:2px solid var(--gold);
+  color:var(--ink);
+  font-weight:700;
+  font-size:0.85rem;
+  padding:6px 10px;
+  cursor:pointer;
+  transition:all 0.18s ease;
+  text-align:center;
+}
+.btn-penalty-resolve:hover{background:var(--gold-bright);transform:translateY(-1px)}
+.btn-penalty-resolve.zero{
+  border-color:var(--jade-light);
+  background:linear-gradient(180deg,#f0f8f3 0%,#d2ebd9 100%);
+  color:var(--jade-deep);
+}
+
+/* Punkte-Vergabe-Buttons (Admin) */
+.pts-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 6px}
+.btn-pts{
+  font:inherit;
+  font-weight:700;
+  font-size:0.95rem;
+  padding:6px 0;
+  border:2px solid var(--wood-light);
+  cursor:pointer;
+  transition:all 0.15s ease;
+  border-radius:2px;
+}
+.btn-pts.plus{background:linear-gradient(180deg,#ffffff 0%,#f0f8f2 100%);color:var(--jade-deep);border-color:var(--jade-light)}
+.btn-pts.plus:hover{background:var(--jade);color:#ffffff}
+.btn-pts.minus{background:linear-gradient(180deg,#ffffff 0%,#faecec 100%);color:var(--red-deep);border-color:var(--red-light)}
+.btn-pts.minus:hover{background:var(--red-deep);color:#ffffff}
+
+/* Belohnung einlösen Button (Admin) */
+.btn-redeem{
+  width:100%;
+  margin:6px 0;
+  padding:7px 12px;
+  font:inherit;
+  font-weight:700;
+  font-size:0.92rem;
+  background:linear-gradient(180deg,#fffdf7 0%,#f9edcf 100%);
+  border:2px solid var(--gold);
+  color:var(--gold-dark);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:all 0.18s ease;
+}
+.btn-redeem:hover{background:var(--gold-bright);color:var(--ink)}
+
+/* Einklappbarer Verlauf */
+.history-toggle{
+  width:100%;
+  margin-top:6px;
+  padding:6px 10px;
+  font:inherit;
+  font-size:0.86rem;
+  font-weight:700;
+  color:var(--wood-dark);
+  background:rgba(210,180,120,0.22);
+  border:1px solid var(--gold);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-radius:2px;
+  transition:background 0.18s ease;
+}
+.history-toggle:hover{background:rgba(210,180,120,0.38)}
+.history-toggle svg{width:14px;height:14px;transition:transform 0.25s ease}
+.history-toggle.open svg{transform:rotate(180deg)}
+
+.history-log{
+  height:130px;
+  overflow-y:auto;
+  border-top:2px solid var(--gold);
+  margin-top:6px;
+  padding:4px 2px;
+  font-size:0.88rem;
+  overflow-wrap:anywhere;
+  background:rgba(255,255,255,0.45);
+}
+.log-item{padding:4px 3px;border-bottom:1px dashed rgba(184,137,43,0.4)}
+.log-item:last-child{border-bottom:none}
+.log-pts{font-weight:700;margin-right:4px}
+.log-pts.pos{color:var(--jade-deep)}
+.log-pts.neg{color:var(--red-deep)}
+.log-date{display:block;font-size:0.75rem;color:#735d49;margin-top:1px}
+
+/* Mitglied entfernen */
+.btn-remove-member{
+  width:100%;
+  margin-top:8px;
+  font:inherit;
+  font-size:0.84rem;
+  padding:5px;
+  background:transparent;
+  color:#7c2d2d;
+  border:1px dashed #b86b6b;
+  cursor:pointer;
+  border-radius:2px;
+  transition:all 0.18s ease;
+}
+.btn-remove-member:hover{background:#9e1b1b;color:#fffef8;border-style:solid}
+
+/* Admin-Panel */
+.admin-panel{
+  background:linear-gradient(135deg,#fcf8ed 0%,#f5e9ce 100%);
+  border:3px solid var(--gold);
+  box-shadow:inset 0 0 30px rgba(120,70,20,0.15), 0 10px 24px var(--shadow-warm);
+  padding:20px;
+  margin:18px 0 24px;
+  border-radius:4px;
+}
+.admin-section{margin-top:16px;padding-top:14px;border-top:2px dashed var(--gold)}
+.admin-section h3{margin:0 0 10px;color:var(--red-deep);font-size:1.2rem;display:flex;align-items:center;gap:8px}
+.avatar-pick-grid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.avatar-pick-btn{
+  padding:4px;
+  background:transparent;
+  border:2px solid transparent;
+  cursor:pointer;
+  border-radius:50%;
+  transition:all 0.18s ease;
+}
+.avatar-pick-btn.selected{
+  border-color:var(--red-deep);
+  background:rgba(180,135,50,0.25);
+  box-shadow:0 0 10px rgba(180,135,50,0.65);
+  transform:scale(1.06);
+}
+
+.table-silk{width:100%;border-collapse:collapse;margin:10px 0;font-size:0.92rem}
+.table-silk th, .table-silk td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(184,137,43,0.35)}
+.table-silk th{background:rgba(196,151,59,0.18);color:var(--red-deep);font-weight:700}
+.btn-sm-silk{
+  font:inherit;
+  font-size:0.82rem;
+  padding:4px 9px;
+  border:1px solid var(--wood-light);
+  background:linear-gradient(180deg,#fffef9 0%,#f7ebd0 100%);
+  cursor:pointer;
+  margin-right:4px;
+}
+.btn-sm-silk:hover{background:var(--gold-bright)}
+.btn-sm-silk.danger{border-color:var(--red);color:var(--red-deep)}
+.btn-sm-silk.danger:hover{background:var(--red);color:#ffffff}
+
+/* Dialoge */
+dialog{
+  background:var(--paper) radial-gradient(rgba(180,135,50,0.12) 1px, transparent 1.5px) 0 0/10px 10px;
+  border:4px double var(--red-deep);
+  outline:2px solid var(--gold);
+  outline-offset:-8px;
+  box-shadow:0 16px 40px rgba(0,0,0,0.55);
+  padding:26px;
+  border-radius:6px;
+  max-width:480px;
+  width:94%;
+  color:var(--ink);
+  font-family:inherit;
+  max-height:92vh;
+  overflow:auto;
+}
+dialog::backdrop{background:rgba(30,15,5,0.68);backdrop-filter:blur(2px)}
+dialog h3{color:var(--red-deep);margin-top:0;text-align:center;font-size:1.45rem}
+.dialog-actions{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:28px;
+  margin-top:20px;
+  padding:0 12px;
+}
+
+/* Mitglied-werden-Dialog Upgrades */
+.join-pick-row{
+  display:flex;
+  flex-wrap:nowrap;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  margin:8px 0 14px;
+}
+.join-upload-area{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  background:rgba(255,252,242,0.7);
+  border:2px dashed var(--gold);
+  border-radius:6px;
+}
+.btn-upload-silk{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 18px;
+  background:linear-gradient(180deg,#fffaf0 0%,#f2dfb6 100%);
+  border:2px solid var(--red-deep);
+  color:var(--red-deep);
+  font-weight:700;
+  cursor:pointer;
+  border-radius:4px;
+  box-shadow:0 3px 8px rgba(70,25,10,0.18);
+  transition:all 0.18s ease;
+}
+.btn-upload-silk:hover{
+  background:linear-gradient(180deg,#9e1b1b 0%,#7c1111 100%);
+  color:#fff7d9;
+  border-color:var(--gold-light);
+}
+.join-preview-wrap{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+
+/* Pandas Wald Bild ganz unten */
+.pandas{
+  width:100%;
+  display:block;
+  margin-top:32px;
+  border:3px solid var(--gold);
+  box-shadow:0 8px 20px var(--shadow-warm);
+  border-radius:3px;
+}
+
+.av{display:block;width:74px;height:74px;flex:none;border-radius:50%;overflow:hidden;border:3px solid var(--gold);background:#2b1408;box-shadow:0 3px 8px var(--shadow-warm)}
+.av>*{width:100%;height:100%;display:block;object-fit:cover;filter:none}
+.avatar-pick-btn .av{width:58px;height:58px}
+.avatar-pick-btn .av>svg{width:100%;height:100%}
+.link{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+.foot{display:block;margin:14px auto 0;font-size:.8rem;opacity:.55;text-decoration:underline}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:8px 0}
+[hidden]{display:none!important}
+
+@media(max-width:700px){
+  .paper{margin:0 4px;padding:24px 12px}
+  .lantern-svg{width:50px;height:105px}
+  .seal-svg{width:80px;height:80px}
+  .btn-silk{min-width:125px;padding:10px 14px;font-size:0.93rem}
+  .bar-silk{gap:20px;margin:12px 0 20px}
+  .rules-grid{grid-template-columns:1fr}
+  .podium{gap:6px}
+  .who .av{width:60px;height:60px}
+  .p1 .who .av{width:76px;height:76px}
+  .podium-medallion{width:42px;height:42px}
+  .podium-score{font-size:1.5rem}
+  .join-pick-row{gap:6px}
+  .join-pick-row .avatar-pick-btn .av{width:46px;height:46px}
+  .dialog-actions{gap:18px;padding:0 6px}
+}
+body.locked .paper>:not(header):not(#gate):not(.corner-svg):not(#msg):not(#footAdmin),body.locked .lantern-svg,body:not(.locked) #gate{display:none!important}
+body.locked .seal-svg{width:58px;height:58px;opacity:.65}
+.gate-card{max-width:460px;margin:20px auto;padding:24px 18px;text-align:center;background:linear-gradient(135deg,#fcf7eb,#f1e1ba);border:4px double var(--red-deep);box-shadow:0 0 0 3px var(--gold),0 10px 24px var(--shadow-warm)}
+#waitText{font-size:1.25rem;color:var(--red-deep);font-weight:700;line-height:1.5}
+</style>
+</head>
+<body class="locked">
+
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+<div class="scroll-wrap">
+  <div class="rod-imperial"></div>
+
+  <main class="paper">
+    <!-- Verzierte kaiserliche Eck-Ornamente -->
+    <svg class="corner-svg c-tl" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="goldCorner" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fae392"/>
+          <stop offset="50%" stop-color="#c4973b"/>
+          <stop offset="100%" stop-color="#785817"/>
+        </linearGradient>
+      </defs>
+      <path d="M3 61V3H61" fill="none" stroke="url(#goldCorner)" stroke-width="4"/>
+      <path d="M9 55V9H55" fill="none" stroke="#7c1111" stroke-width="2"/>
+      <path d="M15 45V15H45" fill="none" stroke="url(#goldCorner)" stroke-width="2.5"/>
+      <path d="M22 34V22H34" fill="none" stroke="#7c1111" stroke-width="2"/>
+      <circle cx="9" cy="9" r="3" fill="url(#goldCorner)"/>
+      <circle cx="15" cy="15" r="2.5" fill="#7c1111"/>
+    </svg>
+    <svg class="corner-svg c-tr" viewBox="0 0 64 64"><path d="M3 61V3H61" fill="none" stroke="url(#goldCorner)" stroke-width="4"/><path d="M9 55V9H55" fill="none" stroke="#7c1111" stroke-width="2"/><path d="M15 45V15H45" fill="none" stroke="url(#goldCorner)" stroke-width="2.5"/><path d="M22 34V22H34" fill="none" stroke="#7c1111" stroke-width="2"/><circle cx="9" cy="9" r="3" fill="url(#goldCorner)"/><circle cx="15" cy="15" r="2.5" fill="#7c1111"/></svg>
+    <svg class="corner-svg c-bl" viewBox="0 0 64 64"><path d="M3 61V3H61" fill="none" stroke="url(#goldCorner)" stroke-width="4"/><path d="M9 55V9H55" fill="none" stroke="#7c1111" stroke-width="2"/><path d="M15 45V15H45" fill="none" stroke="url(#goldCorner)" stroke-width="2.5"/><path d="M22 34V22H34" fill="none" stroke="#7c1111" stroke-width="2"/><circle cx="9" cy="9" r="3" fill="url(#goldCorner)"/><circle cx="15" cy="15" r="2.5" fill="#7c1111"/></svg>
+    <svg class="corner-svg c-br" viewBox="0 0 64 64"><path d="M3 61V3H61" fill="none" stroke="url(#goldCorner)" stroke-width="4"/><path d="M9 55V9H55" fill="none" stroke="#7c1111" stroke-width="2"/><path d="M15 45V15H45" fill="none" stroke="url(#goldCorner)" stroke-width="2.5"/><path d="M22 34V22H34" fill="none" stroke="#7c1111" stroke-width="2"/><circle cx="9" cy="9" r="3" fill="url(#goldCorner)"/><circle cx="15" cy="15" r="2.5" fill="#7c1111"/></svg>
+
+    <!-- Obere Schriftrollen-Buttons -->
+    <div class="bar-silk" id="top4">
+      <button class="btn-silk" id="anthem" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+        <span>Melodie abspielen</span>
+      </button>
+      <button class="btn-silk" id="sound" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        <span id="soundText">Töne: an</span>
+      </button>
+    </div>
+
+    <!-- Einklappbarer YouTube Mini-Player (Nationalhymne mit Gesang) -->
+    <div id="ytMiniWrap" class="yt-mini-wrap" hidden>
+      <div class="yt-mini-head">
+        <span>Nationalhymne (Gesang &amp; Orchester)</span>
+        <button type="button" id="ytToggleMin">Einklappen</button>
+      </div>
+      <div class="yt-frame-box">
+        <div id="ytPlayer"></div>
+      </div>
+    </div>
+
+    <!-- Header mit plastischen SVGs -->
+    <header>
+      <!-- Linke Seidenlaterne -->
+      <svg class="lantern-svg" viewBox="0 0 84 170" aria-hidden="true">
+        <defs>
+          <linearGradient id="silkLantern" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#700d0d"/>
+            <stop offset="30%" stop-color="#c4261d"/>
+            <stop offset="55%" stop-color="#e8453c"/>
+            <stop offset="80%" stop-color="#c4261d"/>
+            <stop offset="100%" stop-color="#540707"/>
+          </linearGradient>
+          <linearGradient id="goldLantern" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fae392"/>
+            <stop offset="50%" stop-color="#c4973b"/>
+            <stop offset="100%" stop-color="#694b12"/>
+          </linearGradient>
+        </defs>
+        <path d="M42 0V32" stroke="#4a2613" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="42" cy="14" r="4.5" fill="url(#goldLantern)"/>
+        <path d="M22 28H62L58 35H26Z" fill="url(#goldLantern)" stroke="#3a1c0b" stroke-width="1.5"/>
+        <ellipse cx="42" cy="74" rx="36" ry="40" fill="url(#silkLantern)"/>
+        <path d="M42 35C14 55 14 93 42 113" fill="none" stroke="url(#goldLantern)" stroke-width="2.5" opacity="0.9"/>
+        <path d="M42 35C70 55 70 93 42 113" fill="none" stroke="url(#goldLantern)" stroke-width="2.5" opacity="0.9"/>
+        <path d="M42 35V113" fill="none" stroke="url(#goldLantern)" stroke-width="2"/>
+        <ellipse cx="42" cy="74" rx="16" ry="38" fill="none" stroke="#ffd978" stroke-width="1" opacity="0.45"/>
+        <path d="M26 113H58L62 120H22Z" fill="url(#goldLantern)" stroke="#3a1c0b" stroke-width="1.5"/>
+        <circle cx="42" cy="126" r="5" fill="url(#goldLantern)"/>
+        <path d="M34 128L30 168M42 129V170M50 128L54 168M38 129L36 166M46 129L48 166" stroke="#9e1b1b" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+
+      <div class="header-center">
+        <button type="button" class="link" id="seal" aria-label="Kaiserliches Siegel">
+          <svg class="seal-svg" viewBox="0 0 110 110" aria-label="Kaiserliches Siegel">
+            <defs>
+              <radialGradient id="sealWax" cx="45%" cy="40%" r="65%">
+                <stop offset="0%" stop-color="#bd2323"/>
+                <stop offset="65%" stop-color="#801010"/>
+                <stop offset="100%" stop-color="#460707"/>
+              </radialGradient>
+              <linearGradient id="sealGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff4c2"/>
+                <stop offset="40%" stop-color="#e2b450"/>
+                <stop offset="85%" stop-color="#8a6119"/>
+                <stop offset="100%" stop-color="#593b08"/>
+              </linearGradient>
+              <filter id="sealInnerShadow">
+                <feDropShadow dx="1" dy="2" stdDeviation="1" flood-color="#2a0505" flood-opacity="0.8"/>
+              </filter>
+            </defs>
+            <rect x="6" y="6" width="98" height="98" rx="8" fill="url(#sealWax)" filter="url(#sealInnerShadow)"/>
+            <rect x="13" y="13" width="84" height="84" rx="4" fill="none" stroke="url(#sealGold)" stroke-width="2.5"/>
+            <rect x="18" y="18" width="74" height="74" rx="2" fill="none" stroke="url(#sealGold)" stroke-width="1.2" stroke-dasharray="4 2"/>
+            <circle cx="16" cy="16" r="2.5" fill="url(#sealGold)"/>
+            <circle cx="94" cy="16" r="2.5" fill="url(#sealGold)"/>
+            <circle cx="16" cy="94" r="2.5" fill="url(#sealGold)"/>
+            <circle cx="94" cy="94" r="2.5" fill="url(#sealGold)"/>
+            <g fill="url(#sealGold)" filter="url(#sealInnerShadow)">
+              <path d="M55 24C42 24 35 32 35 40C35 48 44 51 55 52C68 53 74 57 74 65C74 74 64 82 50 82C38 82 32 76 30 70L36 67C37 72 42 76 50 76C59 76 66 71 66 65C66 59 60 56 48 55C36 53 28 48 28 39C28 30 38 20 54 20L55 24Z"/>
+              <path d="M52 26L58 17L64 26H52Z"/>
+              <circle cx="58" cy="22" r="2" fill="#7c1111"/>
+              <path d="M68 34L77 28L75 38Z"/>
+              <path d="M38 34L29 28L31 38Z"/>
+              <rect x="76" y="44" width="5" height="22" rx="2.5"/>
+              <rect x="23" y="48" width="5" height="18" rx="2.5"/>
+              <circle cx="55" cy="46" r="3.5"/>
+              <circle cx="55" cy="62" r="3.5"/>
+            </g>
+          </svg>
+        </button>
+
+        <h1>Die Schriftrolle der Punkte</h1>
+        <div class="sub-title">Echtes Kaiserliches Ehrenregister &amp; Belohnungstafel</div>
+      </div>
+
+      <!-- Rechte Seidenlaterne -->
+      <svg class="lantern-svg lantern-right" viewBox="0 0 84 170" aria-hidden="true">
+        <path d="M42 0V32" stroke="#4a2613" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="42" cy="14" r="4.5" fill="url(#goldLantern)"/>
+        <path d="M22 28H62L58 35H26Z" fill="url(#goldLantern)" stroke="#3a1c0b" stroke-width="1.5"/>
+        <ellipse cx="42" cy="74" rx="36" ry="40" fill="url(#silkLantern)"/>
+        <path d="M42 35C14 55 14 93 42 113" fill="none" stroke="url(#goldLantern)" stroke-width="2.5" opacity="0.9"/>
+        <path d="M42 35C70 55 70 93 42 113" fill="none" stroke="url(#goldLantern)" stroke-width="2.5" opacity="0.9"/>
+        <path d="M42 35V113" fill="none" stroke="url(#goldLantern)" stroke-width="2"/>
+        <ellipse cx="42" cy="74" rx="16" ry="38" fill="none" stroke="#ffd978" stroke-width="1" opacity="0.45"/>
+        <path d="M26 113H58L62 120H22Z" fill="url(#goldLantern)" stroke="#3a1c0b" stroke-width="1.5"/>
+        <circle cx="42" cy="126" r="5" fill="url(#goldLantern)"/>
+        <path d="M34 128L30 168M42 129V170M50 128L54 168M38 129L36 166M46 129L48 166" stroke="#9e1b1b" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </header>
+
+<section id="gate">
+  <div class="gate-card" id="gateForm">
+  <h3>Mitglied werden</h3>
+  <input id="joinName" class="input-silk" maxlength="40" placeholder="Dein Name" style="width:100%;text-align:center;font-size:1.05rem">
+  <p style="text-align:center;font-weight:700;color:var(--red-deep);margin:14px 0 4px">Wähle dein Tier-Wappen:</p>
+  <div class="join-pick-row" id="joinPick"></div>
+
+  <div class="join-upload-area">
+    <label class="btn-upload-silk" for="joinFile">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><circle cx="19" cy="6" r="3" opacity="0.8"/></svg>
+      <span>Eigenes Porträt hochladen</span>
+    </label>
+    <input type="file" id="joinFile" accept="image/*" hidden>
+    <div class="join-preview-wrap" id="joinPreview"></div>
+  </div>
+
+  <p id="joinErr" role="alert" style="color:var(--red-deep);font-weight:700;text-align:center;min-height:1.2em;margin:8px 0 0"></p>
+  <p>Lege deinen persönlichen 4-stelligen Code fest (für einen Gerätewechsel):</p>
+  <input id="joinCode" class="input-silk" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 Ziffern" style="text-align:center">
+  <div class="row"><button type="button" id="joinSend" class="btn-silk on">Anmelden</button></div>
+  <button type="button" class="link" id="linkOpen" style="font-size:.85rem;text-decoration:underline;opacity:.7">Bereits freigeschaltet? Gerät verknüpfen</button>
+  <div id="linkBox" hidden>
+    <div class="row"><select id="linkName" class="input-silk" aria-label="Dein Name"></select>
+    <input id="linkCode" class="input-silk" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Code (oder leer)" style="width:150px">
+    <button type="button" id="linkSend" class="btn-silk">Verknüpfen</button></div>
+    <p style="font-size:.85rem">Ohne Code bestätigt der Admin die Verknüpfung.</p><p id="linkErr" role="alert" style="color:var(--red-deep);font-weight:700"></p>
+  </div>
+  </div>
+  <div class="gate-card" id="gateWait" hidden>
+    <svg viewBox="0 0 40 40" width="72" height="72" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#8b1414" stroke="#e0b14c" stroke-width="2"/><path d="M13 10H27M13 30H27M15 11C15 18 25 22 25 29M25 11C25 18 15 22 15 29" fill="none" stroke="#fae392" stroke-width="2" stroke-linecap="round"/></svg>
+    <p id="waitText" role="status"></p>
+  </div>
+</section>
+
+    <!-- Tages-Aufsteiger Banner -->
+    <div id="climberBanner" class="climber-banner" style="display:none">
+      <svg class="climber-badge" viewBox="0 0 44 44">
+        <defs>
+          <linearGradient id="climberGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff1b0"/>
+            <stop offset="50%" stop-color="#c4973b"/>
+            <stop offset="100%" stop-color="#785817"/>
+          </linearGradient>
+        </defs>
+        <polygon points="22,2 28,14 42,16 32,26 34,40 22,33 10,40 12,26 2,16 16,14" fill="url(#climberGrad)" stroke="#5a321b" stroke-width="1.5"/>
+        <circle cx="22" cy="22" r="7" fill="#7c1111"/>
+        <path d="M22 17L25 24H19Z" fill="#fae392"/>
+      </svg>
+      <div class="climber-content">
+        <div class="climber-title"><span>Aufsteiger des Tages</span></div>
+        <div class="climber-detail" id="climberInfo">Noch keine Punkte heute gesammelt</div>
+      </div>
+    </div>
+
+    <!-- Admin-Bereich -->
+    <section class="admin-panel" id="panel" hidden>
+      <h2 style="margin-top:0">Kaiserliche Schreibstube (Admin)</h2>
+      <div class="row"><button type="button" class="btn-silk" id="closeAdmin">Admin abmelden</button></div>
+      <div class="admin-section"><h3>Neue Anmeldungen</h3><div id="pending"></div></div>
+      <div class="admin-section">
+        <h3>Sichtbarkeit für Besucher</h3>
+        <div class="row">
+          <label><input type="checkbox" id="showRewards"> Belohnungstafel anzeigen</label>
+          <label><input type="checkbox" id="showRules"> Regel-Urkunde anzeigen</label>
+          <label><input type="checkbox" id="showTranslator"> Übersetzer anzeigen</label>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <label style="font-weight:700;color:var(--red-deep)">Grund für die nächste Vergabe (optional):
+          <input id="reason" class="input-silk" maxlength="80" style="width:100%;margin-top:4px" placeholder="z. B. Fleißige Mitarbeit bei Projektarbeit">
+        </label>
+      </div>
+
+      <!-- Mitglied hinzufügen -->
+      <div class="admin-section">
+        <h3>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          Neues Mitglied aufnehmen
+        </h3>
+        <label style="font-weight:700;font-size:0.95rem;display:block;margin-bottom:6px">Wähle ein Wappenzeichen:</label>
+        <div class="avatar-pick-grid" id="pick"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+          <input id="newName" class="input-silk" placeholder="Name des Mitglieds" maxlength="40" style="flex:1;min-width:200px">
+          <button id="add" type="button" class="btn-silk on" style="min-width:180px;padding:9px 18px">Mitglied hinzufügen</button>
+        </div>
+      </div>
+
+      <!-- Belohnungen verwalten -->
+      <div class="admin-section">
+        <h3>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1c1.95-.41 3.51-1.92 3.61-3.96C19.08 11.63 21 9.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+          Punkte-Belohnungen verwalten
+        </h3>
+        <table class="table-silk">
+          <thead><tr><th>Belohnung</th><th>Punkte</th><th>Beschreibung</th><th>Aktionen</th></tr></thead>
+          <tbody id="adminRewardsList"></tbody>
+        </table>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center">
+          <input id="newRewTitle" class="input-silk" placeholder="Titel (z. B. Hausaufgabenfrei)" style="flex:2;min-width:180px">
+          <input id="newRewCost" class="input-silk" type="number" min="1" placeholder="Punkte" style="width:100px">
+          <input id="newRewDesc" class="input-silk" placeholder="Beschreibung (optional)" style="flex:3;min-width:180px">
+          <button id="btnAddReward" type="button" class="btn-silk on" style="min-width:160px;padding:8px 14px">+ Hinzufügen</button>
+        </div>
+      </div>
+
+      <!-- Minuspunkte-Strafen verwalten -->
+      <div class="admin-section">
+        <h3>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+          Strafen-System bei Minuspunkten verwalten
+        </h3>
+        <p style="font-size:0.9rem;margin:4px 0 8px;color:#664a30">Sobald ein Mitglied die Minuspunktzahl erreicht oder unterschreitet, erscheint die Warnung auf seiner Karte.</p>
+        <table class="table-silk">
+          <thead><tr><th>Ab Minuspunkten</th><th>Strafe / Konsequenz</th><th>Beschreibung</th><th>Aktionen</th></tr></thead>
+          <tbody id="adminPenaltiesList"></tbody>
+        </table>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center">
+          <input id="newPenThreshold" class="input-silk" type="number" max="-1" placeholder="z. B. -10" style="width:110px">
+          <input id="newPenTitle" class="input-silk" placeholder="Titel (z. B. Klassenraum fegen)" style="flex:2;min-width:180px">
+          <input id="newPenDesc" class="input-silk" placeholder="Beschreibung (optional)" style="flex:3;min-width:180px">
+          <button id="btnAddPenalty" type="button" class="btn-silk on" style="min-width:160px;padding:8px 14px">+ Hinzufügen</button>
+        </div>
+      </div>
+
+      <!-- Sicherheit & Backup -->
+      <div class="admin-section">
+        <h3>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+          Sicherheit &amp; Backup
+        </h3>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+          <input id="newUser" class="input-silk" maxlength="30" placeholder="Neuer Benutzername" autocomplete="off">
+          <input id="newPass" class="input-silk" type="password" placeholder="Neues Passwort (min. 6)" autocomplete="new-password">
+          <button id="saveAuth" type="button" class="btn-silk" style="padding:8px 14px">Login ändern</button>
+          <button id="export" type="button" class="btn-silk" style="padding:8px 14px">Backup exportieren</button>
+          <label class="btn-silk" style="padding:8px 14px;cursor:pointer">
+            Backup importieren
+            <input id="import" type="file" accept=".json" hidden>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statusmeldung -->
+    <p id="msg" role="status" style="text-align:center;color:var(--red-deep);font-weight:bold;min-height:1.2em;margin:8px 0"></p>
+
+    <!-- Ehrentafel (Top-3-Podest) -->
+    <h2>Kaiserliche Ehrentafel</h2>
+    <div class="podium-container">
+      <div class="podium" id="podium"></div>
+    </div>
+
+    <!-- Belohnungen aufklappbare Schriftrolle -->
+    <details class="parchment-charter" id="rewardsCharter">
+      <summary class="charter-summary">
+        <svg class="wax-seal-icon" viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="18" fill="#8b1414" stroke="#e0b14c" stroke-width="2"/>
+          <circle cx="20" cy="20" r="14" fill="#a81c1c"/>
+          <path d="M20 9L23 16L30 17L25 22L26 29L20 26L14 29L15 22L10 17L17 16Z" fill="#fae392"/>
+        </svg>
+        <span>Kaiserliche Belohnungstafel (Punkte eintauschen)</span>
+      </summary>
+      <div class="charter-content">
+        <p style="margin:0 0 8px;font-style:italic;color:#6d4b28">Gesammelte Pluspunkte können beim Lehnsherrn (Admin) gegen edle Belohnungen eingetauscht werden:</p>
+        <div class="rewards-display-grid" id="rewardsDisplayGrid"></div>
+      </div>
+    </details>
+
+    <!-- Pergament-Urkunde: Regel-Tafel mit Wachssiegel -->
+    <details class="parchment-charter" id="rulesCharter">
+      <summary class="charter-summary">
+        <svg class="wax-seal-icon" viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="18" fill="#8b1414" stroke="#e0b14c" stroke-width="2"/>
+          <circle cx="20" cy="20" r="14" fill="#a81c1c"/>
+          <path d="M15 13H25V16H15ZM15 18H25V21H15ZM15 23H22V26H15Z" fill="#fae392"/>
+        </svg>
+        <span>Kaiserliche Regel-Urkunde</span>
+      </summary>
+      <div class="charter-content">
+        <div class="rules-grid">
+          <div class="rule-col">
+            <h4>Pfade der Tugend (Pluspunkte)</h4>
+            <ul class="rule-list">
+              <li><span class="rule-pts pos">+1</span> Gute Mitarbeit oder Hilfsbereitschaft</li>
+              <li><span class="rule-pts pos">+3</span> Besonders guter Beitrag</li>
+              <li><span class="rule-pts pos">+5</span> Starke Leistung oder vorbildliche Teamarbeit</li>
+              <li><span class="rule-pts pos">+10</span> Herausragender kaiserlicher Einsatz</li>
+            </ul>
+          </div>
+          <div class="rule-col">
+            <h4>Pfade der Mahnung (Minuspunkte)</h4>
+            <ul class="rule-list">
+              <li><span class="rule-pts neg">-1</span> Kleine Störung oder Unaufmerksamkeit</li>
+              <li><span class="rule-pts neg">-3</span> Wiederholte Störung</li>
+              <li><span class="rule-pts neg">-5</span> Grober Regelverstoß</li>
+              <li><span class="rule-pts neg">-10</span> Schwerer Verstoß gegen die Gemeinschaft</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- Kaiserlicher Übersetzer (Deutsch ↔ Mandarin) -->
+    <details class="parchment-charter" id="translatorCharter">
+      <summary class="charter-summary">
+        <svg class="wax-seal-icon" viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="18" fill="#8b1414" stroke="#e0b14c" stroke-width="2"/>
+          <circle cx="20" cy="20" r="14" fill="#a81c1c"/>
+          <text x="20" y="25" font-size="16" font-weight="bold" fill="#fae392" text-anchor="middle" font-family="Noto Serif SC, serif">译</text>
+        </svg>
+        <span>Kaiserlicher Übersetzer (Deutsch ↔ Mandarin)</span>
+      </summary>
+      <div class="charter-content">
+        <div class="translator-box">
+          <div class="translator-controls">
+            <button type="button" class="btn-silk" id="trSwap" style="min-width:220px;padding:8px 16px">
+              <span id="trDirText">Deutsch → Mandarin</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg>
+            </button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center">
+            <input id="trInput" class="input-silk" maxlength="200" placeholder="Deutsches Wort oder Satz eingeben..." style="flex:1;min-width:220px">
+            <button type="button" class="btn-silk on" id="trBtn" style="min-width:155px;padding:9px 18px">Übersetzen</button>
+          </div>
+          <div class="translator-result-card">
+            <div class="translator-output" id="trOutput">你好</div>
+            <div class="translator-sub" id="trSub">Beispiel: „Hallo“ auf Mandarin – gib oben einen Text ein.</div>
+            <button type="button" class="btn-silk" id="trSpeak" style="min-width:170px;padding:7px 16px;font-size:0.95rem">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+              <span>Vorlesen</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- Such- und Filterleiste -->
+    <div class="filter-bar">
+      <input id="search" class="input-silk" type="search" placeholder="Nach Mitgliedern suchen..." style="min-width:220px">
+      <select id="filter" class="input-silk" aria-label="Filter">
+        <option value="all">Alle Mitglieder</option>
+        <option value="plus">Nur im Plusbereich</option>
+        <option value="minus">Mit Minuspunkten</option>
+      </select>
+    </div>
+
+    <!-- Mitglieder-Karten Raster -->
+    <div class="grid" id="grid"></div>
+
+    <!-- Bambus-Pandas + Chinesische Mauer im Sonnenuntergang -->
+    <svg class="pandas" id="scene" viewBox="0 0 900 460" role="img" aria-label="Zwei Pandas im Bambuswald vor der Chinesischen Mauer im Sonnenuntergang"></svg>
+    <button type="button" class="link foot" id="footAdmin">Kaiserliche Verwaltung</button>
+    <input type="file" id="photoFile" accept="image/*" hidden>
+  </main>
+
+  <div class="rod-imperial"></div>
+</div>
+
+<!-- PIN-Eingabedialog für Admin-Modus -->
+<dialog id="dlg">
+  <form method="dialog" id="pinForm">
+    <h3>Admin-Login</h3>
+    <input id="user" class="input-silk" placeholder="Benutzername" autocomplete="username" style="width:100%;margin-bottom:8px;text-align:center">
+    <input id="pass" class="input-silk" type="password" placeholder="Passwort" autocomplete="current-password" style="width:100%;text-align:center">
+    <p id="pinErr" style="color:var(--red-deep);margin:6px 0;font-weight:700;text-align:center"></p>
+    <div class="dialog-actions">
+      <button type="button" id="cancel" class="btn-silk" style="padding:8px 16px">Abbrechen</button>
+      <button class="btn-silk on" value="ok" style="padding:8px 18px">Anmelden</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog: Belohnung für Mitglied einlösen -->
+<dialog id="dlgRedeem">
+  <h3>Belohnung einlösen</h3>
+  <p id="redeemMemberName" style="font-weight:700;color:var(--red-deep);text-align:center"></p>
+  <label style="display:block;margin-bottom:8px;font-weight:700">Wähle eine Belohnung:</label>
+  <select id="redeemSelect" class="input-silk" style="width:100%"></select>
+  <p id="redeemCostInfo" style="font-size:0.92rem;margin:10px 0;color:#664a30;text-align:center"></p>
+  <div class="dialog-actions">
+    <button type="button" id="cancelRedeem" class="btn-silk" style="padding:8px 16px">Abbrechen</button>
+    <button type="button" id="confirmRedeem" class="btn-silk on" style="padding:8px 18px">Einlösen</button>
+  </div>
+</dialog>
+
+
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {getFirestore,doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+/* Exakte Firebase-Konfiguration */
+const firebaseConfig = {
+ apiKey:"AIzaSyBtzF6BGyZImwLJPk_b-BFnPzEuWYoVVXA",
+ authDomain:"china-punktesystem.firebaseapp.com",
+ projectId:"china-punktesystem",
+ storageBucket:"china-punktesystem.firebasestorage.app",
+ messagingSenderId:"304500609279",
+ appId:"1:304500609279:web:47a77eba4f3a03e0eefcca"
+};
+
+const $ = id => document.getElementById(id);
+const KEY = 'schriftrolle-v1';
+
+/* Plastische SVG-Avatare mit Gold-Verläufen, Lichtreflexen und Schatten */
+const AV_GRAPHICS = {
+  Drache: `
+    <defs>
+      <linearGradient id="drgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4be"/><stop offset="45%" stop-color="#dfaa38"/><stop offset="85%" stop-color="#805611"/><stop offset="100%" stop-color="#4d3205"/></linearGradient>
+      <linearGradient id="drgRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ab1a1a"/><stop offset="100%" stop-color="#540808"/></linearGradient>
+    </defs>
+    <rect x="2" y="2" width="56" height="56" rx="6" fill="url(#drgRed)" stroke="url(#drgGold)" stroke-width="2.5"/>
+    <path d="M12 44C15 28 22 20 30 14C34 11 40 8 46 11C47 13 46 16 43 17C48 18 52 22 49 26C45 30 38 31 34 29C38 34 44 38 48 44C40 45 32 38 27 34C24 39 18 43 12 44Z" fill="url(#drgGold)"/>
+    <circle cx="38" cy="18" r="2.5" fill="#7c1111"/>
+    <circle cx="39" cy="17" r="0.8" fill="#ffffff"/>
+    <path d="M43 13C47 8 52 10 52 14" fill="none" stroke="url(#drgGold)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M18 36Q28 28 38 36" fill="none" stroke="#fff4be" stroke-width="1.2" opacity="0.6"/>
+  `,
+  Laterne: `
+    <defs>
+      <linearGradient id="latSilk" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#700d0d"/><stop offset="35%" stop-color="#cf2c22"/><stop offset="70%" stop-color="#e8453c"/><stop offset="100%" stop-color="#540707"/></linearGradient>
+      <linearGradient id="latG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff1b0"/><stop offset="50%" stop-color="#c4973b"/><stop offset="100%" stop-color="#694b12"/></linearGradient>
+    </defs>
+    <rect x="2" y="2" width="56" height="56" rx="6" fill="#2b1408" stroke="url(#latG)" stroke-width="2.5"/>
+    <path d="M30 6V14M30 46V54" stroke="url(#latG)" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="30" cy="30" rx="16" ry="16" fill="url(#latSilk)"/>
+    <path d="M30 14C20 22 20 38 30 46" fill="none" stroke="url(#latG)" stroke-width="1.8"/>
+    <path d="M30 14C40 22 40 38 30 46" fill="none" stroke="url(#latG)" stroke-width="1.8"/>
+    <path d="M30 14V46" fill="none" stroke="url(#latG)" stroke-width="1.5"/>
+    <rect x="23" y="13" width="14" height="3" fill="url(#latG)" rx="1"/>
+    <rect x="23" y="44" width="14" height="3" fill="url(#latG)" rx="1"/>
+    <path d="M26 49L24 55M30 49V56M34 49L36 55" stroke="#be2828" stroke-width="1.5" stroke-linecap="round"/>
+  `,
+  Pagode: `
+    <defs>
+      <linearGradient id="pagG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4be"/><stop offset="50%" stop-color="#dfaa38"/><stop offset="100%" stop-color="#66440c"/></linearGradient>
+      <linearGradient id="pagR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#941616"/><stop offset="100%" stop-color="#4a0707"/></linearGradient>
+    </defs>
+    <rect x="2" y="2" width="56" height="56" rx="6" fill="url(#pagR)" stroke="url(#pagG)" stroke-width="2.5"/>
+    <path d="M30 6L33 11H27L30 6Z" fill="url(#pagG)"/>
+    <path d="M18 16C23 15 37 15 42 16L39 12H21L18 16Z" fill="url(#pagG)"/>
+    <rect x="24" y="16" width="12" height="6" fill="#36170d"/>
+    <path d="M12 26C20 24 40 24 48 26L44 21H16L12 26Z" fill="url(#pagG)"/>
+    <rect x="20" y="26" width="20" height="8" fill="#36170d"/>
+    <path d="M8 38C18 35 42 35 52 38L48 33H12L8 38Z" fill="url(#pagG)"/>
+    <rect x="16" y="38" width="28" height="12" fill="#36170d"/>
+    <rect x="26" y="42" width="8" height="8" fill="url(#pagG)" rx="1"/>
+  `,
+  Panda: `
+    <defs>
+      <linearGradient id="panJ" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#18442a"/><stop offset="100%" stop-color="#0a1f13"/></linearGradient>
+      <linearGradient id="panG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff1b0"/><stop offset="50%" stop-color="#c4973b"/><stop offset="100%" stop-color="#694b12"/></linearGradient>
+    </defs>
+    <rect x="2" y="2" width="56" height="56" rx="6" fill="url(#panJ)" stroke="url(#panG)" stroke-width="2.5"/>
+    <circle cx="18" cy="18" r="7.5" fill="#181818"/>
+    <circle cx="42" cy="18" r="7.5" fill="#181818"/>
+    <ellipse cx="30" cy="32" rx="19" ry="17" fill="#fffef8"/>
+    <ellipse cx="22" cy="29" rx="5" ry="6.5" fill="#181818" transform="rotate(25 22 29)"/>
+    <ellipse cx="38" cy="29" rx="5" ry="6.5" fill="#181818" transform="rotate(-25 38 29)"/>
+    <circle cx="23" cy="28" r="1.5" fill="#ffffff"/>
+    <circle cx="37" cy="28" r="1.5" fill="#ffffff"/>
+    <ellipse cx="30" cy="38" rx="3.5" ry="2.5" fill="#181818"/>
+    <path d="M26 42Q30 45 34 42" fill="none" stroke="#181818" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M10 48L18 36" stroke="#4a8f33" stroke-width="3" stroke-linecap="round"/>
+    <path d="M14 42Q22 36 26 40" fill="#6bb548"/>
+  `,
+  Tiger: `
+    <defs>
+      <linearGradient id="tigGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe28a"/><stop offset="40%" stop-color="#f59c22"/><stop offset="85%" stop-color="#c45a08"/><stop offset="100%" stop-color="#732f02"/></linearGradient>
+      <linearGradient id="tigBorder" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff1b0"/><stop offset="100%" stop-color="#785817"/></linearGradient>
+    </defs>
+    <rect x="2" y="2" width="56" height="56" rx="6" fill="#3b1104" stroke="url(#tigBorder)" stroke-width="2.5"/>
+    <path d="M14 14L18 20L25 18L30 12L35 18L42 20L46 14L44 28L48 38L38 48L30 46L22 48L12 38L16 28Z" fill="url(#tigGold)"/>
+    <path d="M24 16H36M26 20H34M22 24H38M30 16V28" stroke="#220b02" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="22" cy="32" r="2.5" fill="#220b02"/>
+    <circle cx="38" cy="32" r="2.5" fill="#220b02"/>
+    <polygon points="30,37 27,41 33,41" fill="#701208"/>
+    <path d="M25 43Q30 46 35 43" fill="none" stroke="#220b02" stroke-width="1.8"/>
+  `,
+  Koi: `
+    <defs>
+      <linearGradient id="koiWater" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#123d4a"/><stop offset="100%" stop-color="#061c24"/></linearGradient>
+      <linearGradient id="koiBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#f5682a"/><stop offset="85%" stop-color="#c92212"/><stop offset="100%" stop-color="#7d1005"/></linearGradient>
+      <linearGradient id="koiG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fae392"/><stop offset="100%" stop-color="#785817"/></linearGradient>
+    </defs>
+    <rect x="2" y="2" width="56" height="56" rx="6" fill="url(#koiWater)" stroke="url(#koiG)" stroke-width="2.5"/>
+    <circle cx="30" cy="30" r="20" fill="none" stroke="#256275" stroke-width="1.2" opacity="0.4"/>
+    <path d="M12 36C10 24 22 12 34 14C44 16 48 26 44 36C40 44 26 46 16 42L8 48L12 36Z" fill="url(#koiBody)"/>
+    <path d="M42 22C48 18 52 20 50 26C46 25 43 24 42 22Z" fill="#ff7d47"/>
+    <path d="M26 42C24 48 20 50 18 46C20 44 23 43 26 42Z" fill="#ff7d47"/>
+    <circle cx="36" cy="19" r="2.2" fill="#111111"/>
+    <circle cx="37" cy="18" r="0.8" fill="#ffffff"/>
+    <path d="M24 22Q30 26 28 34" fill="none" stroke="#fff4be" stroke-width="1.5" opacity="0.7"/>
+  `,
+  Krone: `
+    <defs>
+      <linearGradient id="krGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff6c9"/><stop offset="40%" stop-color="#e0b14c"/><stop offset="80%" stop-color="#946b1a"/><stop offset="100%" stop-color="#593f0b"/></linearGradient>
+      <linearGradient id="krBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c1111"/><stop offset="100%" stop-color="#3d0505"/></linearGradient>
+    </defs>
+    <rect x="2" y="2" width="56" height="56" rx="6" fill="url(#krBg)" stroke="url(#krGold)" stroke-width="2.5"/>
+    <path d="M10 42L8 18L20 28L30 10L40 28L52 18L50 42H10Z" fill="url(#krGold)"/>
+    <rect x="10" y="44" width="40" height="5" fill="url(#krGold)" rx="1.5"/>
+    <circle cx="30" cy="12" r="3" fill="#cf2222" stroke="#fff4be" stroke-width="1"/>
+    <circle cx="8" cy="18" r="2.5" fill="#1b6e3f" stroke="#fff4be" stroke-width="0.8"/>
+    <circle cx="52" cy="18" r="2.5" fill="#1b6e3f" stroke="#fff4be" stroke-width="0.8"/>
+    <circle cx="20" cy="46" r="1.8" fill="#cf2222"/>
+    <circle cx="30" cy="46" r="2.2" fill="#1b6e3f"/>
+    <circle cx="40" cy="46" r="1.8" fill="#cf2222"/>
+  `,
+  Fächer: `
+    <defs>
+      <linearGradient id="faSilk" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7a1212"/><stop offset="30%" stop-color="#bd2323"/><stop offset="60%" stop-color="#dfaa38"/><stop offset="100%" stop-color="#7a1212"/></linearGradient>
+      <linearGradient id="faG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff1b0"/><stop offset="100%" stop-color="#785817"/></linearGradient>
+    </defs>
+    <rect x="2" y="2" width="56" height="56" rx="6" fill="#2b1408" stroke="url(#faG)" stroke-width="2.5"/>
+    <path d="M30 48L8 24C16 10 44 10 52 24L30 48Z" fill="url(#faSilk)"/>
+    <path d="M30 48L14 18M30 48L22 14M30 48L30 12M30 48L38 14M30 48L46 18" stroke="url(#faG)" stroke-width="1.8"/>
+    <circle cx="30" cy="48" r="3" fill="url(#faG)"/>
+    <path d="M30 51V55" stroke="#be2828" stroke-width="2" stroke-linecap="round"/>
+  `
+};
+
+AV_GRAPHICS['Phönix'] = `<defs><linearGradient id="phG" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#c92212"/><stop offset="50%" stop-color="#f59c22"/><stop offset="100%" stop-color="#fff1b0"/></linearGradient></defs>
+  <rect width="60" height="60" fill="#3d0a2a"/>
+  <path d="M27 34C16 30 8 20 9 9C14 18 19 20 25 22C20 17 20 12 21 8C25 17 31 19 33 27Z M33 27C37 17 46 12 54 14C47 17 47 21 49 23C44 22 43 26 45 29C41 28 38 31 37 36Z" fill="url(#phG)"/>
+  <path d="M26 33C30 25 34 24 36 18C38 12 45 13 45 18L51 20L44 22C43 30 40 40 32 42C27 43 24 38 26 33Z" fill="url(#phG)" stroke="#fff1b0" stroke-width=".8"/>
+  <path d="M29 39C24 48 16 50 8 47C15 55 26 54 31 45C30 52 34 56 42 55C35 51 36 46 36 40Z" fill="url(#phG)"/>
+  <circle cx="41" cy="17" r="1.6" fill="#111"/><path d="M39 13C37 7 41 5 44 6M41 13C42 9 46 8 49 10" fill="none" stroke="#fae392" stroke-width="1.5"/>`;
+
+const WAPPEN = ['Panda','Drache','Koi','Tiger','Phönix'];
+const okPhoto = p => typeof p === 'string' && p.length < 80000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p);
+const getAvatar = m => `<span class="av">${okPhoto(m.photo) ? `<img src="${m.photo}" alt="">` : getAvatarSvg(m.avatar)}</span>`;
+let avSeq = 0;
+const getAvatarSvg = key => {
+  const n = ++avSeq;
+  const inner = (AV_GRAPHICS[key] || AV_GRAPHICS.Drache).replace(/id="(\w+)"/g, `id="$1_${n}"`).replace(/url\(#(\w+)\)/g, `url(#$1_${n})`);
+  return `<svg viewBox="0 0 60 60" class="avatar-svg" aria-hidden="true">${inner}</svg>`;
+};
+
+/* Medaillons für das Kaiserliche Podest */
+const PODIUM_MEDALLIONS = {
+  1: `<svg class="podium-medallion" viewBox="0 0 60 60">
+    <defs><radialGradient id="medG" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fffbd6"/><stop offset="40%" stop-color="#e8b746"/><stop offset="85%" stop-color="#8f6314"/><stop offset="100%" stop-color="#593b06"/></radialGradient></defs>
+    <circle cx="30" cy="30" r="27" fill="url(#medG)" stroke="#3a2205" stroke-width="2.5"/>
+    <circle cx="30" cy="30" r="22" fill="none" stroke="#fff4be" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="30" y="38" font-size="24" font-weight="bold" fill="#3a2205" text-anchor="middle" font-family="Almendra, Georgia, serif">1</text>
+  </svg>`,
+  2: `<svg class="podium-medallion" viewBox="0 0 60 60">
+    <defs><radialGradient id="medS" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#d3d7dc"/><stop offset="85%" stop-color="#808791"/><stop offset="100%" stop-color="#4a4f57"/></radialGradient></defs>
+    <circle cx="30" cy="30" r="27" fill="url(#medS)" stroke="#2b2f36" stroke-width="2.5"/>
+    <circle cx="30" cy="30" r="22" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="30" y="38" font-size="24" font-weight="bold" fill="#2b2f36" text-anchor="middle" font-family="Almendra, Georgia, serif">2</text>
+  </svg>`,
+  3: `<svg class="podium-medallion" viewBox="0 0 60 60">
+    <defs><radialGradient id="medB" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffe8d6"/><stop offset="45%" stop-color="#cf8253"/><stop offset="85%" stop-color="#7a4321"/><stop offset="100%" stop-color="#4a250f"/></radialGradient></defs>
+    <circle cx="30" cy="30" r="27" fill="url(#medB)" stroke="#2b1408" stroke-width="2.5"/>
+    <circle cx="30" cy="30" r="22" fill="none" stroke="#ffe3cf" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="30" y="38" font-size="24" font-weight="bold" fill="#2b1408" text-anchor="middle" font-family="Almendra, Georgia, serif">3</text>
+  </svg>`
+};
+
+/* Kronen-Emblem für Top-3-Karten */
+const CROWN_SVG = `<svg viewBox="0 0 24 18" width="16" height="12" fill="currentColor" aria-hidden="true"><path d="M2 15L1 4l6 5 5-7 5 7 6-5-1 11H2zm0 2h20v1.5H2V17z"/></svg>`;
+
+/* Rang-Titel je nach Punktzahl */
+function getTierInfo(score) {
+  if (score < 0) return { label: 'Unter Mahnung', cls: 'tier-mahnung' };
+  if (score >= 100) return { label: 'Kaiserlicher Meister', cls: 'tier-meister' };
+  if (score >= 50) return { label: 'Großmeister', cls: 'tier-grossmeister' };
+  if (score >= 25) return { label: 'Drachenkrieger', cls: 'tier-drache' };
+  if (score >= 10) return { label: 'Gelehrter', cls: 'tier-gelehrter' };
+  return { label: 'Lehrling', cls: 'tier-lehrling' };
+}
+
+/* Bambuswald + Chinesische Mauer mit Wachturm im Sonnenuntergang */
+(() => {
+  let z = 7; const R = (a,b) => a + (z = z * 16807 % 2147483647) / 2147483647 * (b - a);
+  const leaf = (x,y,a,l,c) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0Q${l*.4} ${-l*.16} ${l} 0Q${l*.4} ${l*.16} 0 0" fill="${c}"/>`;
+  const stalk = (x,w,c,lean) => {
+    let o = '', y = 470, px = x;
+    while (y > -40) {
+      const h = R(55,85), nx = px + lean;
+      o += `<path d="M${px} ${y}L${nx} ${y-h+4}" stroke="${c}" stroke-width="${w}"/><path d="M${px-w*.2} ${y}L${nx-w*.2} ${y-h+4}" stroke="#eaffc0" stroke-width="${w*.18}" opacity=".35"/><path d="M${nx-w*.65} ${y-h+3}h${w*1.3}" stroke="#31501f" stroke-width="${w*.28}" stroke-linecap="round"/>`;
+      if (R(0,1) > .4) { const d = R(0,1) > .5 ? 0 : 180; for (let i=0;i<5;i++) o += leaf(nx, y-h, d+R(-45,60), R(w*2,w*4.5), c); }
+      y -= h; px = nx;
+    }
+    return o;
+  };
+  const layer = (n,w,c) => Array.from({length:n}, (_,i) => stalk((i+R(.1,.9))*900/n, w*R(.7,1.2), c, R(-3,3))).join('');
+  const E = (x,y,rx,ry,f,a=0) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" transform="rotate(${a} ${x} ${y})"/>`;
+  const W = 'url(#fur)', K = 'url(#ink)';
+  const head = E(-48,-52,23,23,K) + E(48,-52,23,23,K) + E(0,-8,66,57,W) + E(-25,-13,17,23,K,40) + E(25,-13,17,23,K,-40)
+    + [-22,22].map(x => E(x,-17,7,7,'#5a3418') + E(x,-17,4,4,'#000') + E(x+2,-19,2,2,'#fff')).join('')
+    + E(0,19,27,19,'#fffdf5') + E(0,11,11,7,'#111') + `<path d="M0 18v7M-13 27q7 8 13-2q6 10 13 2" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>`;
+
+  /* Zinnen der Chinesischen Mauer entlang einer Kurve */
+  const merlons = (pts) => pts.map(([x,y,w,h,rot]) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#7a6855" stroke="#4a3a2d" stroke-width=".8" transform="rotate(${rot} ${x} ${y})"/>`
+  ).join('');
+
+  const wallMerlonsLeft = [
+    [95,212,9,7,-10],[112,209,9,7,-8],[130,206,10,7,-6],[149,204,10,7,-5],[168,202,10,7,-3],
+    [187,201,10,7,-1],[207,201,11,7,2],[228,202,11,8,5],[250,205,12,8,8],[273,209,12,8,10],
+    [297,214,12,8,11],[321,218,13,9,10],[346,221,13,9,6],[372,220,13,9,-2],[397,214,14,9,-12],
+    [421,204,14,9,-18],[445,191,15,9,-20]
+  ];
+  const wallMerlonsRight = [
+    [548,142,14,9,12],[574,148,14,8,14],[601,156,13,8,14],[627,165,12,8,12],[652,172,12,7,10],
+    [676,177,11,7,8],[700,180,11,7,4],[724,180,10,7,-4],[748,177,10,7,-8],[772,172,9,6,-10],
+    [795,167,9,6,-10]
+  ];
+
+  const greatWall = `
+    <!-- Ferne Sonnenuntergangs-Berge -->
+    <path d="M0 245 Q130 140 270 195 T540 155 T790 145 L900 175 V460 H0 Z" fill="url(#mtnFar)" opacity="0.88"/>
+    <path d="M0 275 Q170 185 330 225 T610 175 T900 205 V460 H0 Z" fill="url(#mtnMid)" opacity="0.92"/>
+
+    <!-- Morgendlicher / abendlicher Nebelstreif in den Tälern -->
+    <g filter="url(#mistBlur)" opacity="0.48">
+      <ellipse cx="260" cy="235" rx="220" ry="22" fill="#ffe6bf"/>
+      <ellipse cx="670" cy="205" rx="210" ry="20" fill="#ffd9ae"/>
+    </g>
+
+    <!-- Chinesische Mauer: linker geschwungener Abschnitt bis zum Wachturm -->
+    <path d="M88 220 Q200 202 315 224 Q390 238 465 186 L465 215 Q388 265 312 252 Q200 230 88 242 Z" fill="url(#wallStone)" stroke="#4f3e31" stroke-width="1.3"/>
+    <!-- Gehweg-Oberkante links -->
+    <path d="M88 220 Q200 202 315 224 Q390 238 465 186" fill="none" stroke="#d4b792" stroke-width="3.5"/>
+    <!-- Mauer-Stützpfeiler & Steinfugen links -->
+    <path d="M165 212v23 M235 212v25 M305 224v26 M375 228v25 M430 208v24" stroke="#584638" stroke-width="1.4" opacity="0.65"/>
+    <path d="M110 231 Q210 215 315 237 Q390 250 460 202" fill="none" stroke="#5a4738" stroke-width="0.9" stroke-dasharray="10 5" opacity="0.55"/>
+    ${merlons(wallMerlonsLeft)}
+
+    <!-- Chinesische Mauer: rechter Abschnitt vom Wachturm in die Berge -->
+    <path d="M535 148 Q625 168 705 187 Q765 190 818 168 L818 188 Q765 210 703 206 Q622 188 535 174 Z" fill="url(#wallStone)" stroke="#4f3e31" stroke-width="1.2"/>
+    <path d="M535 148 Q625 168 705 187 Q765 190 818 168" fill="none" stroke="#d4b792" stroke-width="3"/>
+    <path d="M590 162v20 M655 178v19 M725 188v17" stroke="#584638" stroke-width="1.2" opacity="0.6"/>
+    ${merlons(wallMerlonsRight)}
+
+    <!-- Wachturm der Chinesischen Mauer im Sonnenuntergang -->
+    <g transform="translate(460 112)">
+      <!-- Unterbau / Bastion -->
+      <polygon points="4,88 12,38 72,38 80,88" fill="url(#towerStone)" stroke="#3e2d22" stroke-width="1.5"/>
+      <!-- Lichtkante im Abendrot -->
+      <polygon points="4,88 12,38 30,38 26,88" fill="#e5b887" opacity="0.3"/>
+      <!-- Steinreihen -->
+      <path d="M10 54h64 M8 68h68 M6 80h72" stroke="#4f3e31" stroke-width="1" opacity="0.5"/>
+      <!-- Zinnen auf der Plattform -->
+      <path d="M10 38v-7h9v7h8v-7h10v7h9v-7h10v7h8v-7h9v7" fill="#8b7660" stroke="#3e2d22" stroke-width="1.1"/>
+      <!-- Wachhaus (Obergeschoss) -->
+      <rect x="20" y="14" width="44" height="22" fill="#6b1d18" stroke="#3b100c" stroke-width="1.2"/>
+      <!-- Rundbogen-Tore / Schießscharten -->
+      <path d="M27 36v-11a4 4 0 0 1 8 0v11z M49 36v-11a4 4 0 0 1 8 0v11z M39 32v-7a3 3 0 0 1 6 0v7z" fill="#230b07"/>
+      <!-- Geschwungenes Kaiser-Ziegeldach -->
+      <path d="M6 17 Q24 12 42 2 Q60 12 78 17 L72 20 Q42 15 12 20 Z" fill="url(#towerRoof)" stroke="#2b180b" stroke-width="1.2"/>
+      <!-- Oberer Firstbalken & Zierspitze -->
+      <path d="M26 7 Q42 1 58 7" fill="none" stroke="#f5cb6e" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="42" cy="1" r="2.2" fill="#fae392"/>
+    </g>
+
+    <!-- Vorderer Hügelkamm vor der Mauer -->
+    <path d="M0 305 Q210 245 455 275 T900 250 V460 H0 Z" fill="#5e7f3a" opacity="0.88"/>
+  `;
+
+  $('scene').innerHTML = `<defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7b778"/>
+      <stop offset="42%" stop-color="#f9dc9c"/>
+      <stop offset="78%" stop-color="#e4d6ab"/>
+      <stop offset="100%" stop-color="#a9c48a"/>
+    </linearGradient>
+    <radialGradient id="sunsetGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff9d6" stop-opacity="1"/>
+      <stop offset="35%" stop-color="#ffd06b" stop-opacity="0.85"/>
+      <stop offset="75%" stop-color="#e87a43" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#e87a43" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9e7f7c"/><stop offset="1" stop-color="#6d6a6e"/></linearGradient>
+    <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6c755e"/><stop offset="1" stop-color="#4e6144"/></linearGradient>
+    <linearGradient id="wallStone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b89a78"/><stop offset="1" stop-color="#6e5a46"/></linearGradient>
+    <linearGradient id="towerStone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bfa07c"/><stop offset="1" stop-color="#665340"/></linearGradient>
+    <linearGradient id="towerRoof" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5e4d45"/><stop offset="1" stop-color="#2c211c"/></linearGradient>
+    <radialGradient id="fur" cx="40%" cy="30%" r="75%"><stop offset=".55" stop-color="#fffef8"/><stop offset="1" stop-color="#cfc8b4"/></radialGradient>
+    <radialGradient id="ink" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#4a4742"/><stop offset=".7" stop-color="#141312"/></radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="mistBlur"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+    </defs>
+    <rect width="900" height="460" fill="url(#sky)"/>
+    <!-- Untergehende Sonne -->
+    <circle cx="575" cy="108" r="95" fill="url(#sunsetGlow)"/>
+    <circle cx="575" cy="108" r="34" fill="#fff6c9" opacity="0.92"/>
+    ${greatWall}
+    <g filter="url(#blur)" opacity=".45">${layer(20,9,'#7f9f68')}</g><g opacity=".82">${layer(10,13,'#5f8a3c')}</g>
+    ${stalk(60,24,'#47732a',2)}${stalk(850,22,'#3f6a25',-2)}
+    <path d="M0 410Q230 375 450 405T900 395V460H0Z" fill="#5f7b35"/>
+    <g filter="url(#soft)" opacity=".4">${E(300,425,170,22,'#14240a')}${E(680,420,80,14,'#14240a')}</g>
+    ${stalk(685,42,'#6c9636',0)}
+    <g transform="translate(668 205) rotate(8)">${E(-30,118,28,44,K,35)}${E(0,65,55,75,W)}${E(5,18,62,28,K,-12)}${E(30,4,48,18,K,-25)}${E(28,108,44,20,K,-20)}<g transform="translate(-24 -30) rotate(-14) scale(.82)">${head}</g>${E(46,-3,19,15,K)}</g>
+    <g transform="translate(290 300)">${E(0,45,110,92,W)}${E(0,5,106,42,K)}${E(-92,112,58,33,K,18)}${E(92,112,58,33,K,-18)}
+    ${[-118,118].map(x => E(x,120,21,16,'#8a827a') + [-18,0,18].map(d => E(x+d,98,7,8,'#8a827a')).join('')).join('')}
+    <g transform="translate(0 -58) scale(1.18)">${head}</g>
+    <path d="M-40 110L125-35" stroke="#6f9a35" stroke-width="13" stroke-linecap="round"/>${[0,1,2,3,4,5].map(i => leaf(112,-24,-105+i*30,62,i%2?'#4f7f2a':'#73a43c')).join('')}
+    ${E(-58,50,28,62,K,-52)}${E(62,40,28,58,K,48)}${E(-20,73,27,23,K)}${E(33,45,27,23,K)}</g>
+    ${[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(() => { const x=R(0,900); return [-130,-90,-55].map(a => leaf(x,465,a,R(30,70),'#3d6222')).join(''); }).join('')}`;
+})();
+
+/* Feuerwerk & Konfetti Animation */
+const fxCanvas = $('fxCanvas');
+const fxCtx = fxCanvas.getContext('2d');
+let particles = [];
+let fxRunning = false;
+
+function resizeFx() {
+  fxCanvas.width = window.innerWidth;
+  fxCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeFx);
+resizeFx();
+
+function spawnBurst(x, y) {
+  const colors = ['#ffd700', '#fae392', '#ff3b30', '#c91818', '#fff4c2', '#ff8c24'];
+  for (let i = 0; i < 64; i++) {
+    const angle = (Math.PI * 2 * i) / 64 + (Math.random() - 0.5) * 0.2;
+    const speed = 2.2 + Math.random() * 5.8;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.2,
+      size: 2.2 + Math.random() * 3.2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1,
+      decay: 0.012 + Math.random() * 0.012,
+      gravity: 0.08,
+      kind: 'spark'
+    });
+  }
+  for (let i = 0; i < 24; i++) {
+    particles.push({
+      x: x + (Math.random() - 0.5) * 60,
+      y: y + (Math.random() - 0.5) * 30,
+      vx: (Math.random() - 0.5) * 4.5,
+      vy: -2 - Math.random() * 4.5,
+      size: 5 + Math.random() * 5,
+      color: i % 2 === 0 ? '#d92121' : '#f5c542',
+      alpha: 1,
+      decay: 0.007 + Math.random() * 0.007,
+      gravity: 0.11,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.25,
+      kind: 'confetti'
+    });
+  }
+}
+
+function tickFx() {
+  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += p.gravity;
+    p.vx *= 0.985;
+    p.alpha -= p.decay;
+    if (p.alpha <= 0) {
+      particles.splice(i, 1);
+      continue;
+    }
+    fxCtx.save();
+    fxCtx.globalAlpha = Math.max(0, p.alpha);
+    fxCtx.fillStyle = p.color;
+    if (p.kind === 'confetti') {
+      p.rot += p.vRot;
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+    } else {
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+    fxCtx.restore();
+  }
+  if (particles.length > 0) {
+    requestAnimationFrame(tickFx);
+  } else {
+    fxRunning = false;
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+  }
+}
+
+function launchFireworks() {
+  resizeFx();
+  const w = fxCanvas.width, h = fxCanvas.height;
+  const spots = [
+    [w * 0.25, h * 0.32, 0],
+    [w * 0.75, h * 0.30, 180],
+    [w * 0.50, h * 0.22, 360],
+    [w * 0.35, h * 0.42, 620],
+    [w * 0.65, h * 0.40, 820]
+  ];
+  spots.forEach(([sx, sy, delay]) => {
+    setTimeout(() => {
+      spawnBurst(sx, sy);
+      if (!fxRunning) {
+        fxRunning = true;
+        requestAnimationFrame(tickFx);
+      }
+    }, delay);
+  });
+}
+
+/* Standard-Datenmodell & State */
+const DEFAULT_REWARDS = [
+  {id:'rew-1', title:'Hausaufgaben-Gutschein', cost:25, desc:'Einmalig keine regulären Hausaufgaben'},
+  {id:'rew-2', title:'Sitzplatzwahl für 1 Woche', cost:15, desc:'Freie Wahl des Sitznachbarn'},
+  {id:'rew-3', title:'Kaiserlicher Ehren-Tee', cost:10, desc:'Kleine Überraschung oder süße Belohnung'},
+  {id:'rew-4', title:'Klassen-Spieleleiter', cost:20, desc:'Ein Spiel für die Klasse auswählen und leiten'}
+];
+
+const DEFAULT_PENALTIES = [
+  {id:'pen-1', threshold:-5, title:'Kleine Mahnung & Tafelwisch-Dienst', desc:'Einmaliges Säubern der Tafel'},
+  {id:'pen-2', threshold:-10, title:'Klassenraum fegen & Besinnungsaufsatz', desc:'Klassenraum fegen und 1 Seite Reflexion verfassen'},
+  {id:'pen-3', threshold:-20, title:'Kaiserliche Vorladung beim Schulleiter', desc:'Offizielles Elterngespräch & Hofdienst'}
+];
+
+let data = {
+  pin: '1234',
+  sound: true,
+  members: [],
+  rewards: DEFAULT_REWARDS,
+  penalties: DEFAULT_PENALTIES,
+  pendingMembers: [],
+  showRewards: true,
+  showRules: true,
+  showTranslator: true
+};
+
+let admin = false;
+let choice = 'Drache';
+let joinChoice = 'Panda', joinPhoto = '';
+const VKEY = 'schriftrolle-visitor';
+let visitorId = '', sending = false;
+try { visitorId = localStorage.getItem(VKEY) || ''; } catch(e) {}
+function setVisitor(id) {
+  visitorId = id;
+  try { id ? localStorage.setItem(VKEY, id) : localStorage.removeItem(VKEY); } catch(e) {}
+}
+const isMine = m => !!visitorId && (m.visitorId === visitorId || (Array.isArray(m.visitorIds) && m.visitorIds.includes(visitorId)));
+
+/* Admin-Login: Token bleibt im Browser, in Firebase steht nur dessen Hash */
+const sha = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))), b => b.toString(16).padStart(2,'0')).join('');
+const AKEY = 'schriftrolle-admin';
+const DEFAULT_HASH = await sha(await sha('Admin\nKaiser2026'));
+let token = '', tokenHash = '';
+try { token = localStorage.getItem(AKEY) || ''; } catch(e) {}
+if (token) tokenHash = await sha(token);
+const authHash = () => data.adminHash || DEFAULT_HASH;
+async function setToken(t) {
+  token = t; tokenHash = t ? await sha(t) : '';
+  try { t ? localStorage.setItem(AKEY, t) : localStorage.removeItem(AKEY); } catch(e) {}
+}
+
+/* Zugangssperre: offen nur für Admin oder freigeschaltete visitorId (vom Server bestätigt) */
+function gate() {
+  admin = ready && tokenHash === authHash();
+  $('panel').hidden = !admin;
+  if (!$('linkBox').hidden) {
+    const html = '<option value="">Name wählen</option>' + data.members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+    if ($('linkName').dataset.html !== html) {
+      const v = $('linkName').value;
+      $('linkName').innerHTML = $('linkName').dataset.html = html;
+      $('linkName').value = v;
+    }
+  }
+  const open = admin || (ready && data.members.some(isMine));
+  const pending = data.pendingMembers.some(isMine);
+  const wait = sending || (!!visitorId && (!ready || pending));
+  document.body.classList.toggle('locked', !open);
+  $('gateForm').hidden = wait;
+  $('gateWait').hidden = !wait;
+  $('waitText').textContent = ready || sending
+    ? 'Deine Anmeldung wurde an den Kaiserlichen Hof übermittelt. Bitte warte, bis der Admin dich freischaltet.'
+    : 'Der Kaiserliche Hof wird befragt …';
+}
+let saveOk = true;
+const openHistories = new Set();
+
+function valid(d) {
+  if (!d) return {pin:'1234', sound:true, members:[], rewards:DEFAULT_REWARDS, penalties:DEFAULT_PENALTIES, pendingMembers:[], showRewards:true, showRules:true, showTranslator:true};
+
+  const pin = /^\d{4,8}$/.test(d.pin) ? String(d.pin) : '1234';
+  const sound = d.sound !== false;
+
+  const members = Array.isArray(d.members) ? d.members.map((m,i)=>({
+    ...m,
+    id: /^[\w-]+$/.test(m.id) ? String(m.id) : Date.now() + '-' + i,
+    name: String(m.name || 'Unbenannt').slice(0,40),
+    avatar: Object.hasOwn(AV_GRAPHICS, m.avatar) ? m.avatar : 'Drache',
+    score: Number(m.score) || 0,
+    clearedPenalties: Array.isArray(m.clearedPenalties) ? m.clearedPenalties.map(String) : [],
+    log: (Array.isArray(m.log) ? m.log : []).map(l=>({
+      p: Number(l.p) || 0,
+      r: String(l.r || ''),
+      t: Number(l.t) || Date.now()
+    }))
+  })) : [];
+
+  const rewards = Array.isArray(d.rewards) && d.rewards.length ? d.rewards.map((r,i)=>({
+    id: String(r.id || 'rew-'+i),
+    title: String(r.title || 'Belohnung').slice(0,50),
+    cost: Math.max(1, Number(r.cost) || 10),
+    desc: String(r.desc || '').slice(0,100)
+  })) : DEFAULT_REWARDS;
+
+  const penalties = Array.isArray(d.penalties) && d.penalties.length ? d.penalties.map((p,i)=>({
+    id: String(p.id || 'pen-'+i),
+    threshold: -Math.abs(Number(p.threshold) || 10),
+    title: String(p.title || 'Strafe').slice(0,50),
+    desc: String(p.desc || '').slice(0,100)
+  })) : DEFAULT_PENALTIES;
+
+  members.forEach(m => { if ('photo' in m && !okPhoto(m.photo)) delete m.photo; });
+  const pendingMembers = (Array.isArray(d.pendingMembers) ? d.pendingMembers : []).filter(p => p && /^[\w-]+$/.test(p.id)).map(p => ({
+    id: String(p.id), name: String(p.name || 'Unbenannt').slice(0,40),
+    avatar: Object.hasOwn(AV_GRAPHICS, p.avatar) ? p.avatar : 'Panda',
+    ...(okPhoto(p.photo) ? {photo: p.photo} : {}),
+    ...(/^[0-9a-f]{64}$/.test(p.codeHash) ? {codeHash: p.codeHash} : {}),
+    ...(typeof p.linkTo === 'string' && /^[\w-]+$/.test(p.linkTo) ? {linkTo: p.linkTo} : {}),
+    ...(typeof p.visitorId === 'string' && /^[\w-]+$/.test(p.visitorId) ? {visitorId: p.visitorId} : {})
+  }));
+
+  return {
+    pin, sound, members, rewards, penalties, pendingMembers,
+    adminUser: typeof d.adminUser === 'string' ? d.adminUser : 'Admin',
+    adminHash: /^[0-9a-f]{64}$/.test(d.adminHash) ? d.adminHash : '',
+    showRewards: d.showRewards !== false,
+    showRules: d.showRules !== false,
+    showTranslator: d.showTranslator !== false
+  };
+}
+
+try {
+  const s = localStorage.getItem(KEY);
+  if (s) data = valid(JSON.parse(s));
+} catch(e) {
+  saveOk = false;
+}
+
+function save() {
+  try {
+    if (saveOk) localStorage.setItem(KEY, JSON.stringify(data));
+  } catch(e) {
+    say('Speichern nicht möglich. Bitte ein Backup exportieren.');
+  }
+}
+
+function say(t) { $('msg').textContent = t; }
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const sorted = () => [...data.members].sort((a,b) => b.score - a.score || a.name.localeCompare(b.name, 'de'));
+
+/* Audio & Gong Effekte */
+let ctx;
+const audio = () => {
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+};
+
+function tone(freq, start, dur, vol, type='sine', end, out) {
+  try {
+    const c = audio(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + start;
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (end) o.frequency.exponentialRampToValueAtTime(end, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(out || c.destination);
+    o.start(t);
+    o.stop(t + dur);
+  } catch(err){}
+}
+const gong = () => [1, 1.48, 2.09, 2.66, 3.9].forEach((r,i) => tone(150*r, 0, 2.5 - i*0.3, 0.25/(i+1), 'sine', 145*r));
+const drum = () => { tone(120, 0, 0.6, 0.8, 'sine', 40); tone(90, 0.18, 0.7, 0.6, 'triangle', 35); };
+
+/* YouTube IFrame Player API für Nationalhymne (icj4xpcvdto) + Fallback */
+let ytPlayer = null;
+let ytReady = false;
+let ytError = false;
+let ytPendingPlay = false;
+let synthPlaying = null;
+let anthemActive = false;
+
+function setAnthemUi(on) {
+  anthemActive = on;
+  $('anthem').classList.toggle('on', on);
+  $('anthem').querySelector('span').textContent = on ? 'Melodie stoppen' : 'Melodie abspielen';
+}
+
+function stopSynthFallback() {
+  if (!synthPlaying) return;
+  synthPlaying();
+  synthPlaying = null;
+}
+
+function folkSynth() {
+  const bus = audio().createGain();
+  bus.connect(ctx.destination);
+  let t = 0;
+  const P = {a:62,b:64,c:66,d:67,e:69,f:71,g:74,h:76};
+  const intro = 'd9 f3 g6 g6 h12 g12 f9 d3 a4 a4 a4 f12 d12 a4 a4 a4 a4 a4 a4 d12 06';
+  const vers = 'a6 d18 d6 d9 d3 a4 b4 c4 d12 d12 06 f6 d4 e4 f4 g12 g12 f9 f3 d9 f3 g9 f3 e12 e24 h12 g12 e12 f12 g6 f6 06 g6 f6 e6 f6 d6 f12 012 a9 b3 d6 d6 f9 f3 g6 g6 e4 e4 e4 b12 e18 a6 d18 d6 f18 f6 g24';
+  const ende = 'd9 f3 g6 g6 h12 g12 f9 d3 a4 a4 a4 f6 06 d6 06 a12 d12 f9 d3 a4 a4 a4 f6 06 d6 06 a12 d12 a12 d12 a12 d12 d12';
+  `${intro} ${vers} ${ende}`.split(' ').forEach(n => {
+    const m = P[n[0]], len = Number(n.slice(1)) * 0.044;
+    if (m) {
+      const hz = 440 * 2 ** ((m - 69)/12);
+      tone(hz, t, len * 0.95, 0.12, 'sawtooth', 0, bus);
+      tone(hz / 2, t, len * 0.95, 0.18, 'triangle', 0, bus);
+    }
+    t += len;
+  });
+  const timer = setTimeout(() => {
+    stopSynthFallback();
+    setAnthemUi(false);
+  }, t * 1000 + 200);
+  return () => { clearTimeout(timer); bus.disconnect(); };
+}
+
+window.onYouTubeIframeAPIReady = () => {
+  try {
+    ytPlayer = new YT.Player('ytPlayer', {
+      height: '158',
+      width: '280',
+      videoId: 'icj4xpcvdto',
+      playerVars: { playsinline: 1, rel: 0 },
+      events: {
+        onReady: () => {
+          ytReady = true;
+          if (ytPendingPlay) {
+            ytPendingPlay = false;
+            ytPlayer.playVideo();
+          }
+        },
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.PLAYING) {
+            setAnthemUi(true);
+          } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+            setAnthemUi(false);
+          }
+        },
+        onError: () => {
+          ytError = true;
+          if (ytPendingPlay) {
+            ytPendingPlay = false;
+            $('ytMiniWrap').hidden = true;
+            audio();
+            synthPlaying = folkSynth();
+            setAnthemUi(true);
+          }
+        }
+      }
+    });
+  } catch (err) {
+    ytError = true;
+  }
+};
+
+/* YouTube IFrame Player API Skript laden */
+(() => {
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  tag.onerror = () => { ytError = true; };
+  document.head.appendChild(tag);
+})();
+
+$('ytToggleMin').onclick = () => {
+  const wrap = $('ytMiniWrap');
+  const min = wrap.classList.toggle('minimized');
+  $('ytToggleMin').textContent = min ? 'Ausklappen' : 'Einklappen';
+};
+
+$('anthem').onclick = () => {
+  if (anthemActive) {
+    ytPendingPlay = false;
+    if (ytPlayer && ytReady && !ytError) {
+      try { ytPlayer.pauseVideo(); } catch {}
+    }
+    stopSynthFallback();
+    setAnthemUi(false);
+    return;
+  }
+
+  if (ytError || !navigator.onLine) {
+    audio();
+    synthPlaying = folkSynth();
+    setAnthemUi(true);
+    return;
+  }
+
+  $('ytMiniWrap').hidden = false;
+  if (ytPlayer && ytReady) {
+    try {
+      ytPlayer.playVideo();
+      setAnthemUi(true);
+    } catch {
+      audio();
+      synthPlaying = folkSynth();
+      setAnthemUi(true);
+    }
+  } else {
+    ytPendingPlay = true;
+    setAnthemUi(true);
+  }
+};
+
+/* Kaiserlicher Übersetzer (Deutsch <-> Mandarin via MyMemory + Web Speech API) */
+let trDir = 'de|zh-CN';
+let trTextForSpeech = '你好';
+let trSpeechLang = 'zh-CN';
+
+function updateTranslatorUi() {
+  const toMandarin = trDir === 'de|zh-CN';
+  $('trDirText').textContent = toMandarin ? 'Deutsch → Mandarin' : 'Mandarin → Deutsch';
+  $('trInput').placeholder = toMandarin
+    ? 'Deutsches Wort oder Satz eingeben...'
+    : 'Chinesisches Wort (汉字) eingeben...';
+}
+
+$('trSwap').onclick = () => {
+  trDir = trDir === 'de|zh-CN' ? 'zh-CN|de' : 'de|zh-CN';
+  updateTranslatorUi();
+};
+
+async function runTranslate() {
+  const q = $('trInput').value.trim();
+  if (!q) {
+    $('trSub').textContent = 'Bitte zuerst ein Wort oder einen Satz eingeben.';
+    return;
+  }
+  $('trBtn').disabled = true;
+  $('trOutput').textContent = '…';
+  $('trSub').textContent = 'Kaiserliche Gelehrte übersetzen...';
+
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${encodeURIComponent(trDir)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const translated = json?.responseData?.translatedText;
+    if (!translated) throw new Error('Empty');
+
+    trTextForSpeech = translated;
+    trSpeechLang = trDir === 'de|zh-CN' ? 'zh-CN' : 'de-DE';
+    $('trOutput').textContent = translated;
+    $('trSub').textContent = trDir === 'de|zh-CN'
+      ? `Mandarin für „${q}“`
+      : `Deutsch für „${q}“`;
+  } catch (err) {
+    $('trOutput').textContent = '—';
+    $('trSub').textContent = 'Übersetzung fehlgeschlagen. Bitte Internetverbindung prüfen.';
+  } finally {
+    $('trBtn').disabled = false;
+  }
+}
+
+$('trBtn').onclick = runTranslate;
+$('trInput').onkeydown = e => { if (e.key === 'Enter') runTranslate(); };
+
+$('trSpeak').onclick = () => {
+  if (!('speechSynthesis' in window)) {
+    return say('Sprachausgabe wird von diesem Browser leider nicht unterstützt.');
+  }
+  const text = trTextForSpeech.trim();
+  if (!text || text === '—' || text === '…') return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = trSpeechLang;
+  const voices = window.speechSynthesis.getVoices();
+  const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(trSpeechLang.slice(0, 2).toLowerCase()));
+  if (match) utter.voice = match;
+  utter.rate = 0.92;
+  window.speechSynthesis.speak(utter);
+};
+
+/* Tages-Aufsteiger Logik */
+function updateClimberBanner() {
+  const startOfDay = new Date();
+  startOfDay.setHours(0,0,0,0);
+  const startMs = startOfDay.getTime();
+
+  let topMember = null;
+  let maxPointsToday = 0;
+
+  for (const m of data.members) {
+    let todayPlus = 0;
+    if (Array.isArray(m.log)) {
+      for (const entry of m.log) {
+        if (entry.p > 0 && entry.t >= startMs) {
+          todayPlus += entry.p;
+        }
+      }
+    }
+    if (todayPlus > maxPointsToday) {
+      maxPointsToday = todayPlus;
+      topMember = m;
+    }
+  }
+
+  const banner = $('climberBanner');
+  if (topMember && maxPointsToday > 0) {
+    banner.style.display = 'flex';
+    $('climberInfo').innerHTML = `<b>${esc(topMember.name)}</b> hat heute stolze <span style="color:var(--jade-deep);font-weight:700">+${maxPointsToday} Punkte</span> errungen!`;
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+/* Findet die strengste aktive Strafe für ein Mitglied */
+function getActivePenalty(member) {
+  if (member.score >= 0) return null;
+  const cleared = member.clearedPenalties || [];
+  const matching = data.penalties
+    .filter(p => member.score <= p.threshold && !cleared.includes(p.id))
+    .sort((a,b) => a.threshold - b.threshold);
+  return matching.length ? matching[0] : null;
+}
+
+/* Haupt-Rendering */
+function render() {
+  gate();
+  const all = sorted();
+  const rank = m => 1 + all.filter(x => x.score > m.score).length;
+  const maxScore = Math.max(1, ...all.map(m => Math.abs(m.score)));
+
+  // 1. Podest (Top 3) in Reihenfolge [Silber (2), Gold (1), Bronze (3)]
+  const podiumOrder = [1, 0, 2];
+  $('podium').innerHTML = podiumOrder.map(posIdx => {
+    const stepNumber = posIdx + 1;
+    const m = all[posIdx];
+    if (m) {
+      return `<div class="podium-step p${stepNumber}"><div class="who">${PODIUM_MEDALLIONS[stepNumber]}${getAvatar(m)}
+        <div class="podium-name">${esc(m.name)}</div><div class="podium-score">${m.score}</div></div><div class="block">${rank(m)}</div></div>`;
+    }
+    return `<div class="podium-step p${stepNumber}"><div class="who"><div class="podium-empty">Platz ${stepNumber} ist noch unbesetzt</div></div><div class="block">${stepNumber}</div></div>`;
+  }).join('');
+
+  // 2. Belohnungstafel für Besucher
+  $('rewardsDisplayGrid').innerHTML = data.rewards.map(r => `
+    <div class="reward-card">
+      <div class="reward-card-top">
+        <span class="reward-card-title">${esc(r.title)}</span>
+        <span class="reward-cost-tag">${r.cost} Pkt</span>
+      </div>
+      <div class="reward-card-desc">${esc(r.desc || 'Keine nähere Beschreibung')}</div>
+    </div>
+  `).join('') || '<p style="font-style:italic">Noch keine Belohnungen hinterlegt.</p>';
+
+  for (const [el, key] of [['rewardsCharter','showRewards'], ['rulesCharter','showRules'], ['translatorCharter','showTranslator']]) {
+    $(el).hidden = !data[key] && !admin;
+    $(el).classList.toggle('off', !data[key]);
+    $(key).checked = data[key];
+  }
+
+  if (admin) $('pending').innerHTML = data.pendingMembers.map(p => `<div class="row">${getAvatar(p)}<b>${esc(p.name)}</b>${p.linkTo ? ' <i>(Gerät verknüpfen)</i>' : ''}
+    <button class="btn-sm-silk" data-ok="${p.id}">Freischalten</button><button class="btn-sm-silk danger" data-no="${p.id}">Ablehnen</button></div>`).join('') || '<p>Keine offenen Anmeldungen.</p>';
+
+  // 3. Admin-Listen rendern wenn im Admin-Modus
+  if (admin) {
+    $('adminRewardsList').innerHTML = data.rewards.map(r => `
+      <tr>
+        <td><b>${esc(r.title)}</b></td>
+        <td><span class="reward-cost-tag">${r.cost} Pkt</span></td>
+        <td>${esc(r.desc)}</td>
+        <td><button class="btn-sm-silk danger" data-del-rew="${r.id}">Löschen</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="4" style="text-align:center;font-style:italic">Keine Belohnungen vorhanden.</td></tr>';
+
+    $('adminPenaltiesList').innerHTML = data.penalties.map(p => `
+      <tr>
+        <td><span class="rule-pts neg">${p.threshold} Pkt</span></td>
+        <td><b>${esc(p.title)}</b></td>
+        <td>${esc(p.desc)}</td>
+        <td><button class="btn-sm-silk danger" data-del-pen="${p.id}">Löschen</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="4" style="text-align:center;font-style:italic">Keine Strafen eingerichtet.</td></tr>';
+  }
+
+  // 4. Edle Personenkarten-Raster
+  const q = $('search').value.toLowerCase().trim();
+  const f = $('filter').value;
+  const filtered = all.filter(m => {
+    const matchName = m.name.toLowerCase().includes(q);
+    if (!matchName) return false;
+    if (f === 'plus') return m.score > 0;
+    if (f === 'minus') return m.score < 0;
+    return true;
+  });
+
+  $('grid').innerHTML = filtered.map(m => {
+    const isHistoryOpen = openHistories.has(m.id);
+    const activePen = getActivePenalty(m);
+    const percent = Math.min(100, Math.round((Math.abs(m.score) / maxScore) * 100));
+    const rNum = rank(m);
+    const tier = getTierInfo(m.score);
+
+    let cardClass = 'card';
+    let crownRibbon = '';
+    if (m.score < 0) {
+      cardClass += ' neg-card';
+    } else if (m.score > 0 && rNum === 1) {
+      cardClass += ' rank-gold';
+      crownRibbon = `<div class="card-crown-ribbon">${CROWN_SVG}<span>Kaiserlicher Spitzenreiter</span></div>`;
+    } else if (m.score > 0 && rNum === 2) {
+      cardClass += ' rank-silver';
+      crownRibbon = `<div class="card-crown-ribbon">${CROWN_SVG}<span>Silberner Ehrenplatz</span></div>`;
+    } else if (m.score > 0 && rNum === 3) {
+      cardClass += ' rank-bronze';
+      crownRibbon = `<div class="card-crown-ribbon">${CROWN_SVG}<span>Bronzener Ehrenplatz</span></div>`;
+    }
+
+    return `
+      <article class="${cardClass}" data-id="${m.id}">
+        ${crownRibbon}
+        <div class="card-top">
+          ${getAvatar(m)}
+          <div class="member-meta">
+            <div class="member-name">${esc(m.name)}</div>
+            <span class="tier-pill ${tier.cls}">${tier.label}</span>
+          </div>
+          <span class="rank-badge">Rang ${rNum}</span>
+        </div>
+
+        <div class="card-score${m.score < 0 ? ' neg' : ''}">${m.score > 0 ? '+' : ''}${m.score}</div>
+        <div class="track">
+          <div class="fill${m.score < 0 ? ' neg' : ''}" style="width:${percent}%"></div>
+        </div>
+
+        ${activePen ? `
+          <div class="penalty-warning-box">
+            <div class="penalty-warning-header">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+              <span>Strafen-Mahnung (ab ${activePen.threshold} Pkt)</span>
+            </div>
+            <div class="penalty-warning-title">${esc(activePen.title)}</div>
+            ${activePen.desc ? `<div class="penalty-warning-desc">${esc(activePen.desc)}</div>` : ''}
+            ${admin ? `
+              <div class="penalty-actions-admin">
+                <button class="btn-penalty-resolve zero" data-pen-act="zero" data-pen-id="${activePen.id}">
+                  ✓ Strafe erledigt (Punkte auf 0 setzen)
+                </button>
+                <button class="btn-penalty-resolve" data-pen-act="keep" data-pen-id="${activePen.id}">
+                  ✓ Strafe erledigt (Punkte behalten)
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        ${admin ? `
+          <div class="pts-grid">
+            ${[1,3,5,10,-1,-3,-5,-10].map(p => `
+              <button class="btn-pts ${p > 0 ? 'plus' : 'minus'}" data-p="${p}">
+                ${p > 0 ? '+' : ''}${p}
+              </button>
+            `).join('')}
+          </div>
+          <button class="btn-redeem" data-open-redeem="${m.id}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            Belohnung einlösen
+          </button>
+        ` : ''}
+
+        <!-- Einklappbarer Verlauf -->
+        <button class="history-toggle${isHistoryOpen ? ' open' : ''}" data-toggle-history="${m.id}">
+          <span>Verlauf (${m.log.length})</span>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+        </button>
+
+        <div class="history-log" ${isHistoryOpen ? '' : 'hidden'}>
+          ${m.log.map(l => `
+            <div class="log-item">
+              <span class="log-pts ${l.p >= 0 ? 'pos' : 'neg'}">${l.p > 0 ? '+' : ''}${l.p}</span>
+              <span>${esc(l.r || 'Punktevergabe')}</span>
+              <span class="log-date">${new Date(l.t).toLocaleString('de-DE', {dateStyle:'short', timeStyle:'short'})} Uhr</span>
+            </div>
+          `).join('') || '<div style="padding:6px;font-style:italic;color:#7a6552">Noch keine Einträge vorhanden</div>'}
+        </div>
+
+        ${admin ? `<div class="row"><button class="btn-sm-silk" data-photo="${m.id}">Foto hochladen / ändern</button>${m.photo ? `<button class="btn-sm-silk danger" data-nophoto="${m.id}">Foto entfernen</button>` : ''}</div>` : ''}
+        ${admin ? `<button class="btn-remove-member" data-del-member="${m.id}">Mitglied entfernen</button>` : ''}
+      </article>
+    `;
+  }).join('') || `<p style="text-align:center;grid-column:1/-1;font-size:1.1rem;margin:30px 0;color:var(--red-deep)">
+    ${all.length ? 'Kein Mitglied entspricht dem Suchfilter.' : 'Die Schriftrolle ist noch leer. Öffne den Admin-Bereich und trage das erste Mitglied ein.'}
+  </p>`;
+
+  updateClimberBanner();
+  $('soundText').textContent = 'Töne: ' + (data.sound ? 'an' : 'aus');
+}
+
+/* Firestore Synchronisation über gang/state */
+const ref = doc(getFirestore(initializeApp(firebaseConfig)), 'gang', 'state');
+const START_MEMBERS = [
+  ['Beispiel Drache', 'Drache'],
+  ['Beispiel Panda', 'Panda'],
+  ['Beispiel Koi', 'Koi']
+];
+
+const newId = () => Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+let ready = false, creating = false;
+
+const fail = e => say(e.code === 'permission-denied'
+  ? 'Firebase verweigert den Zugriff. Bitte Firestore-Regeln prüfen.'
+  : 'Keine Verbindung zur Datenbank. Änderung wurde nicht gespeichert.');
+
+async function change(fn) {
+  if (!ready) {
+    say('Noch nicht verbunden. Bitte kurz warten.');
+    return false;
+  }
+  try {
+    await runTransaction(ref.firestore, async tx => {
+      const snap = await tx.get(ref);
+      const curData = valid(snap.exists() ? snap.data() : {members:[], rewards:DEFAULT_REWARDS, penalties:DEFAULT_PENALTIES});
+      fn(curData);
+      tx.set(ref, {
+        ...(snap.exists() ? snap.data() : {}),
+        ...(curData.adminHash ? {adminUser: curData.adminUser, adminHash: curData.adminHash} : {}),
+        pendingMembers: curData.pendingMembers,
+        showRewards: curData.showRewards,
+        showRules: curData.showRules,
+        showTranslator: curData.showTranslator,
+        members: curData.members,
+        pin: curData.pin,
+        rewards: curData.rewards,
+        penalties: curData.penalties
+      });
+    });
+    return true;
+  } catch(e) {
+    fail(e);
+    return false;
+  }
+}
+
+async function create() {
+  creating = true;
+  const members = data.members.length ? data.members : START_MEMBERS.map(([name, avatar]) => ({
+    id: newId(),
+    name,
+    avatar,
+    score: 0,
+    clearedPenalties: [],
+    log: []
+  }));
+  try {
+    await runTransaction(ref.firestore, async tx => {
+      if (!(await tx.get(ref)).exists()) {
+        tx.set(ref, {
+          members,
+          pin: data.pin,
+          rewards: data.rewards || DEFAULT_REWARDS,
+          penalties: data.penalties || DEFAULT_PENALTIES,
+          showRewards: true,
+          showRules: true,
+          showTranslator: true
+        });
+      }
+    });
+  } catch(e) {
+    fail(e);
+  }
+  creating = false;
+}
+
+onSnapshot(ref, {includeMetadataChanges: true}, snap => {
+  const server = !snap.metadata.fromCache;
+  if (!snap.exists()) {
+    if (server && !creating) create();
+    return;
+  }
+  try {
+    const remote = valid(snap.data());
+    data.members = remote.members;
+    data.pin = remote.pin;
+    data.rewards = remote.rewards;
+    data.penalties = remote.penalties;
+    Object.assign(data, {
+      pendingMembers: remote.pendingMembers,
+      adminUser: remote.adminUser,
+      adminHash: remote.adminHash,
+      showRewards: remote.showRewards,
+      showRules: remote.showRules,
+      showTranslator: remote.showTranslator
+    });
+  } catch(e) {
+    return say('Die Daten in der Datenbank sind nicht lesbar.');
+  }
+  if (server) ready = true;
+  save();
+  render();
+}, fail);
+
+/* Wappenauswahl rendern */
+function renderAvatarPicker() {
+  $('pick').innerHTML = WAPPEN.map(k => `
+    <button class="avatar-pick-btn${k === choice ? ' selected' : ''}" data-a="${k}" title="${k}" type="button">
+      ${getAvatar({avatar:k})}
+    </button>
+  `).join('');
+}
+$('pick').onclick = e => {
+  const btn = e.target.closest('[data-a]');
+  if (btn) {
+    choice = btn.dataset.a;
+    renderAvatarPicker();
+  }
+};
+
+/* Modus-Umschaltung Besucher / Admin */
+function openAdmin() {
+  if (admin) return $('panel').scrollIntoView({behavior:'smooth'});
+  $('pass').value = '';
+  $('pinErr').textContent = '';
+  $('dlg').showModal();
+}
+$('seal').onclick = $('footAdmin').onclick = openAdmin;
+$('closeAdmin').onclick = async () => { await setToken(''); say(''); render(); };
+$('cancel').onclick = () => $('dlg').close();
+
+$('pinForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!ready) return $('pinErr').textContent = 'Noch nicht verbunden. Bitte kurz warten.';
+  const t = await sha($('user').value.trim() + '\n' + $('pass').value);
+  if (await sha(t) !== authHash()) return $('pinErr').textContent = 'Benutzername oder Passwort ist falsch.';
+  await setToken(t);
+  $('dlg').close();
+  render();
+  $('panel').scrollIntoView();
+};
+
+$('sound').onclick = () => {
+  data.sound = !data.sound;
+  save();
+  render();
+};
+
+$('search').oninput = $('filter').onchange = render;
+
+/* Neues Mitglied hinzufügen */
+$('add').onclick = async () => {
+  const name = $('newName').value.trim();
+  if (!name) return say('Bitte zuerst einen Namen für das Mitglied eingeben.');
+  const newMember = {
+    id: newId(),
+    name,
+    avatar: choice,
+    score: 0,
+    clearedPenalties: [],
+    log: []
+  };
+  $('newName').value = '';
+  if (await change(d => d.members.push(newMember))) {
+    say(name + ' wurde feierlich in die Schriftrolle aufgenommen.');
+  } else {
+    $('newName').value = name;
+  }
+};
+$('newName').onkeydown = e => { if (e.key === 'Enter') $('add').click(); };
+
+/* Belohnung hinzufügen (Admin) */
+$('btnAddReward').onclick = async () => {
+  const title = $('newRewTitle').value.trim();
+  const cost = parseInt($('newRewCost').value, 10);
+  const desc = $('newRewDesc').value.trim();
+
+  if (!title) return say('Bitte einen Titel für die Belohnung eingeben.');
+  if (isNaN(cost) || cost < 1) return say('Bitte eine gültige Punktezahl (> 0) eingeben.');
+
+  const r = { id: newId(), title, cost, desc };
+  if (await change(d => {
+    if (!Array.isArray(d.rewards)) d.rewards = [];
+    d.rewards.push(r);
+  })) {
+    $('newRewTitle').value = '';
+    $('newRewCost').value = '';
+    $('newRewDesc').value = '';
+    say('Belohnung "' + title + '" hinzugefügt.');
+  }
+};
+
+/* Strafe hinzufügen (Admin) */
+$('btnAddPenalty').onclick = async () => {
+  const threshold = parseInt($('newPenThreshold').value, 10);
+  const title = $('newPenTitle').value.trim();
+  const desc = $('newPenDesc').value.trim();
+
+  if (isNaN(threshold) || threshold >= 0) return say('Bitte eine Minuspunktezahl eingeben (z. B. -10).');
+  if (!title) return say('Bitte einen Titel für die Strafe eingeben.');
+
+  const p = { id: newId(), threshold, title, desc };
+  if (await change(d => {
+    if (!Array.isArray(d.penalties)) d.penalties = [];
+    d.penalties.push(p);
+  })) {
+    $('newPenThreshold').value = '';
+    $('newPenTitle').value = '';
+    $('newPenDesc').value = '';
+    say('Strafe "' + title + '" hinzugefügt.');
+  }
+};
+
+/* Klicks im Admin-Panel */
+$('panel').onclick = async e => {
+  const delRewBtn = e.target.closest('[data-del-rew]');
+  if (delRewBtn) {
+    const rewId = delRewBtn.dataset.delRew;
+    const rew = data.rewards.find(r => r.id === rewId);
+    const title = rew ? rew.title : 'diese Belohnung';
+    if (confirm(`Möchtest du die Belohnung "${title}" wirklich löschen?`)) {
+      await change(d => { d.rewards = d.rewards.filter(r => r.id !== rewId); });
+      say('Belohnung gelöscht.');
+    }
+    return;
+  }
+
+  const delPenBtn = e.target.closest('[data-del-pen]');
+  if (delPenBtn) {
+    const penId = delPenBtn.dataset.delPen;
+    const pen = data.penalties.find(p => p.id === penId);
+    const title = pen ? pen.title : 'diese Strafe';
+    if (confirm(`Möchtest du die Strafe "${title}" wirklich löschen?`)) {
+      await change(d => { d.penalties = d.penalties.filter(p => p.id !== penId); });
+      say('Strafe gelöscht.');
+    }
+    return;
+  }
+};
+
+/* Belohnung einlösen Modal */
+let activeRedeemMemberId = null;
+
+function openRedeemDialog(memberId) {
+  const member = data.members.find(m => m.id === memberId);
+  if (!member) return;
+  activeRedeemMemberId = memberId;
+  $('redeemMemberName').textContent = `Für ${member.name} (Aktuell: ${member.score} Punkte)`;
+
+  const select = $('redeemSelect');
+  select.innerHTML = data.rewards.map(r => `
+    <option value="${r.id}" ${member.score < r.cost ? 'disabled' : ''}>
+      ${esc(r.title)} (${r.cost} Punkte)${member.score < r.cost ? ' – Nicht genug Punkte' : ''}
+    </option>
+  `).join('');
+
+  updateRedeemCostInfo();
+  $('dlgRedeem').showModal();
+}
+
+function updateRedeemCostInfo() {
+  const member = data.members.find(m => m.id === activeRedeemMemberId);
+  const rewardId = $('redeemSelect').value;
+  const reward = data.rewards.find(r => r.id === rewardId);
+  if (member && reward) {
+    const remaining = member.score - reward.cost;
+    $('redeemCostInfo').innerHTML = `Kosten: <b>${reward.cost} Punkte</b>. Neuer Punktestand: <b>${remaining}</b>.`;
+    $('confirmRedeem').disabled = remaining < 0;
+  }
+}
+
+$('redeemSelect').onchange = updateRedeemCostInfo;
+$('cancelRedeem').onclick = () => $('dlgRedeem').close();
+
+$('confirmRedeem').onclick = async () => {
+  const rewardId = $('redeemSelect').value;
+  const reward = data.rewards.find(r => r.id === rewardId);
+  if (!reward || !activeRedeemMemberId) return;
+
+  const member = data.members.find(m => m.id === activeRedeemMemberId);
+  if (!member || member.score < reward.cost) {
+    return alert('Nicht genügend Punkte für diese Belohnung.');
+  }
+
+  $('dlgRedeem').close();
+  const ok = await change(d => {
+    const m = d.members.find(x => x.id === activeRedeemMemberId);
+    if (!m || m.score < reward.cost) return;
+    m.score -= reward.cost;
+    m.log.unshift({
+      p: -reward.cost,
+      r: `Belohnung eingelöst: ${reward.title}`,
+      t: Date.now()
+    });
+    m.log.splice(200);
+  });
+
+  if (ok) {
+    if (data.sound) gong();
+    launchFireworks();
+    say(`Belohnung "${reward.title}" für ${member.name} erfolgreich eingelöst!`);
+  }
+};
+
+/* Klicks im Raster der Personenkarten */
+$('grid').onclick = async e => {
+  const toggleBtn = e.target.closest('[data-toggle-history]');
+  if (toggleBtn) {
+    const id = toggleBtn.dataset.toggleHistory;
+    if (openHistories.has(id)) {
+      openHistories.delete(id);
+    } else {
+      openHistories.add(id);
+    }
+    render();
+    return;
+  }
+
+  if (!admin) return;
+
+  const card = e.target.closest('.card');
+  if (!card) return;
+  const memberId = card.dataset.id;
+  const member = data.members.find(m => m.id === memberId);
+  if (!member) return;
+
+  const redeemBtn = e.target.closest('[data-open-redeem]');
+  if (redeemBtn) {
+    openRedeemDialog(memberId);
+    return;
+  }
+
+  const ptsBtn = e.target.closest('[data-p]');
+  if (ptsBtn) {
+    const p = Number(ptsBtn.dataset.p);
+    const reason = $('reason').value.trim();
+    const t = Date.now();
+    $('reason').value = '';
+
+    let reachedFirst = false;
+    const ok = await change(d => {
+      const m = d.members.find(x => x.id === memberId);
+      if (!m) return;
+      const prevMax = d.members.length ? Math.max(...d.members.map(x => x.score)) : 0;
+      const prevLeaders = d.members.filter(x => x.score === prevMax).length;
+      const wasSoloFirst = m.score === prevMax && prevLeaders === 1;
+
+      m.score += p;
+      m.log.unshift({ p, r: reason, t });
+      m.log.splice(200);
+
+      if (p > 0 && !wasSoloFirst && m.score > 0 && m.score >= prevMax) {
+        reachedFirst = true;
+      }
+    });
+
+    if (!ok) {
+      $('reason').value = reason;
+    } else {
+      if (data.sound) p > 0 ? gong() : drum();
+      if (reachedFirst) {
+        launchFireworks();
+        say(`${member.name} erobert Platz 1 der Kaiserlichen Ehrentafel!`);
+      }
+    }
+    return;
+  }
+
+  const penActBtn = e.target.closest('[data-pen-act]');
+  if (penActBtn) {
+    const act = penActBtn.dataset.penAct;
+    const penId = penActBtn.dataset.penId;
+    const pen = data.penalties.find(p => p.id === penId);
+    const penTitle = pen ? pen.title : 'Strafe';
+
+    if (act === 'zero') {
+      if (confirm(`Möchtest du die Strafe "${penTitle}" als erledigt markieren und den Punktestand von ${member.name} auf 0 zurücksetzen?`)) {
+        await change(d => {
+          const m = d.members.find(x => x.id === memberId);
+          if (!m) return;
+          const oldScore = m.score;
+          m.score = 0;
+          m.clearedPenalties = [];
+          m.log.unshift({
+            p: Math.abs(oldScore),
+            r: `Strafe erledigt: ${penTitle} (Punkte auf 0 gesetzt)`,
+            t: Date.now()
+          });
+          m.log.splice(200);
+        });
+        if (data.sound) gong();
+        say(`Strafe erledigt. Punktestand von ${member.name} auf 0 gesetzt.`);
+      }
+    } else if (act === 'keep') {
+      if (confirm(`Möchtest du die Strafe "${penTitle}" als erledigt markieren, aber die Minuspunkte behalten?`)) {
+        await change(d => {
+          const m = d.members.find(x => x.id === memberId);
+          if (!m) return;
+          if (!Array.isArray(m.clearedPenalties)) m.clearedPenalties = [];
+          if (!m.clearedPenalties.includes(penId)) m.clearedPenalties.push(penId);
+          m.log.unshift({
+            p: 0,
+            r: `Strafe erledigt: ${penTitle} (Punkte behalten)`,
+            t: Date.now()
+          });
+          m.log.splice(200);
+        });
+        if (data.sound) gong();
+        say(`Strafe erledigt. Minuspunkte von ${member.name} wurden beibehalten.`);
+      }
+    }
+    return;
+  }
+
+  const delMemberBtn = e.target.closest('[data-del-member]');
+  if (delMemberBtn) {
+    if (confirm(`Möchtest du das Mitglied "${member.name}" wirklich unwiderruflich löschen?`)) {
+      if (await change(d => { d.members = d.members.filter(x => x.id !== memberId); })) {
+        openHistories.delete(memberId);
+        say(`Mitglied "${member.name}" wurde entfernt.`);
+      }
+    }
+    return;
+  }
+};
+
+/* PIN ändern */
+$('saveAuth').onclick = async () => {
+  const u = $('newUser').value.trim(), pw = $('newPass').value;
+  if (!u || pw.length < 6) return say('Bitte Benutzername und ein Passwort mit mindestens 6 Zeichen eingeben.');
+  const t = await sha(u + '\n' + pw), h = await sha(t);
+  if (await change(d => { d.adminUser = u; d.adminHash = h; })) {
+    await setToken(t);
+    $('newUser').value = $('newPass').value = '';
+    render();
+    say('Login für alle Geräte geändert.');
+  }
+};
+
+/* Backup exportieren */
+$('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}));
+  a.download = 'kaiserliche-punkte-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+/* Backup importieren */
+$('import').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  let imp;
+  try {
+    imp = valid(JSON.parse(await file.text()));
+  } catch(x) {
+    e.target.value = '';
+    return say('Diese Datei ist kein gültiges Kaiserliches Backup.');
+  }
+  if (confirm('Möchtest du das Backup laden und den aktuellen Stand für alle überschreiben?')) {
+    if (await change(d => {
+      d.members = imp.members;
+      d.pin = imp.pin;
+      d.rewards = imp.rewards;
+      d.penalties = imp.penalties;
+    })) {
+      say('Backup für alle Geräte erfolgreich geladen.');
+    }
+  }
+  e.target.value = '';
+};
+
+/* Bild auf 150x150 (JPEG 0.7) verkleinern, mittig zugeschnitten */
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 150;
+      const g = c.getContext('2d'), s = Math.min(img.width, img.height);
+      g.fillStyle = '#fff'; g.fillRect(0,0,150,150);
+      g.drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, 150, 150);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.7));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    img.src = url;
+  });
+}
+
+const joinRender = () => {
+  $('joinPick').innerHTML = WAPPEN.map(k => `<button type="button" class="avatar-pick-btn${!joinPhoto && k === joinChoice ? ' selected' : ''}" data-j="${k}" title="${k}">${getAvatar({avatar:k})}</button>`).join('');
+  $('joinPreview').innerHTML = joinPhoto
+    ? `${getAvatar({photo:joinPhoto})}<button type="button" class="btn-sm-silk danger" id="joinClearPhoto">Bild entfernen</button>`
+    : '<span style="font-size:0.85rem;color:#73583c;font-style:italic">Vorschau: aktuell wird dein gewähltes Tier-Wappen genutzt.</span>';
+  const clr = $('joinClearPhoto');
+  if (clr) clr.onclick = () => { joinPhoto = ''; $('joinFile').value = ''; joinRender(); };
+};
+
+joinRender();
+$('joinName').onkeydown = e => { if (e.key === 'Enter') $('joinSend').click(); };
+$('joinPick').onclick = e => {
+  const b = e.target.closest('[data-j]');
+  if (b) { joinChoice = b.dataset.j; joinPhoto = ''; $('joinFile').value = ''; joinRender(); }
+};
+$('joinFile').onchange = async e => {
+  if (!e.target.files[0]) return;
+  try { joinPhoto = await shrink(e.target.files[0]); $('joinErr').textContent = ''; }
+  catch { joinPhoto = ''; $('joinErr').textContent = 'Bild nicht lesbar. Bitte JPG oder PNG wählen.'; }
+  joinRender();
+};
+$('joinSend').onclick = async () => {
+  const name = $('joinName').value.trim().slice(0,40);
+  if (!name) return $('joinErr').textContent = 'Bitte deinen Namen eingeben.';
+  if (!ready) return $('joinErr').textContent = 'Noch nicht verbunden. Bitte kurz warten.';
+  const code = $('joinCode').value;
+  if (!/^\d{4}$/.test(code)) return $('joinErr').textContent = 'Bitte einen Code aus 4 Ziffern festlegen.';
+  const vid = 'v-' + newId(), id = newId();
+  const p = {id, codeHash: await sha(id + ':' + code), visitorId: vid, name, avatar: joinChoice, ...(joinPhoto ? {photo: joinPhoto} : {})};
+  let full = false;
+  $('joinErr').textContent = '';
+  setVisitor(vid);
+  sending = true; gate();
+  const ok = await change(d => { full = d.pendingMembers.length >= 30; if (!full) d.pendingMembers.push(p); });
+  sending = false;
+  if (!ok || full) {
+    setVisitor('');
+    $('joinErr').textContent = full ? 'Zu viele offene Anmeldungen. Bitte später erneut.' : 'Nicht gespeichert. Bitte Verbindung prüfen.';
+  }
+  gate();
+};
+
+$('linkOpen').onclick = () => { $('linkBox').hidden = !$('linkBox').hidden; gate(); };
+let tries = 0;
+$('linkSend').onclick = async () => {
+  const err = t => $('linkErr').textContent = t;
+  const m = data.members.find(x => x.id === $('linkName').value), code = $('linkCode').value;
+  if (!ready) return err('Noch nicht verbunden. Bitte kurz warten.');
+  if (!m) return err('Bitte deinen Namen auswählen.');
+  let direct = false;
+  if (code) {
+    if (tries >= 5) return err('Zu viele Versuche. Lass das Feld leer und frage den Admin.');
+    if (!m.codeHash || await sha(m.id + ':' + code) !== m.codeHash) { tries++; return err('Code passt nicht. Lass das Feld leer, dann bestätigt der Admin.'); }
+    direct = true;
+  }
+  const vid = 'v-' + newId();
+  let full = false;
+  err('');
+  setVisitor(vid);
+  sending = !direct; gate();
+  const ok = await change(d => {
+    const t = d.members.find(x => x.id === m.id);
+    if (!t) return;
+    if (direct) { t.visitorIds = [...(t.visitorIds || []), vid]; return; }
+    full = d.pendingMembers.length >= 30;
+    if (!full) d.pendingMembers.push({id: newId(), visitorId: vid, linkTo: t.id, name: t.name, avatar: t.avatar});
+  });
+  sending = false;
+  if (!ok || full) { setVisitor(''); err('Nicht gespeichert. Bitte später erneut versuchen.'); }
+  gate();
+};
+
+$('pending').onclick = async e => {
+  const b = e.target.closest('[data-ok],[data-no]');
+  if (!b) return;
+  const id = b.dataset.ok || b.dataset.no;
+  if (b.dataset.no && !confirm('Diese Anmeldung wirklich löschen?')) return;
+  const req = data.pendingMembers.find(x => x.id === id);
+  const same = b.dataset.ok && req && !req.linkTo && req.visitorId && data.members.find(m => m.name.trim().toLowerCase() === req.name.trim().toLowerCase());
+  const link = same && confirm(`"${same.name}" gibt es schon.\nOK: dieses Gerät damit verknüpfen (Punkte bleiben).\nAbbrechen: als neues Mitglied anlegen.`);
+  await change(d => {
+    const p = d.pendingMembers.find(x => x.id === id);
+    if (!p) return;
+    d.pendingMembers = d.pendingMembers.filter(x => x.id !== id);
+    const target = p.linkTo || (link && same.id);
+    const old = b.dataset.ok && target && d.members.find(m => m.id === target);
+    if (old) { old.visitorIds = [...(old.visitorIds || []), p.visitorId]; if (p.codeHash) old.codeHash = p.codeHash; }
+    else if (b.dataset.ok && !p.linkTo) d.members.push({...p, score:0, clearedPenalties:[], log:[]});
+  });
+};
+
+for (const key of ['showRewards','showRules','showTranslator']) $(key).onchange = async e => {
+  if (!await change(d => { d[key] = e.target.checked; })) render();
+};
+
+let photoTarget = null;
+const setPhoto = (id, photo) => change(d => {
+  const m = d.members.find(x => x.id === id);
+  if (m) { if (photo) m.photo = photo; else delete m.photo; }
+});
+$('grid').addEventListener('click', e => {
+  if (!admin) return;
+  const add = e.target.closest('[data-photo]'), del = e.target.closest('[data-nophoto]');
+  if (add) { photoTarget = add.dataset.photo; $('photoFile').value = ''; $('photoFile').click(); }
+  if (del && confirm('Foto wirklich entfernen?')) setPhoto(del.dataset.nophoto, '');
+});
+$('photoFile').onchange = async e => {
+  if (!e.target.files[0]) return;
+  try { if (await setPhoto(photoTarget, await shrink(e.target.files[0]))) say('Foto gespeichert.'); }
+  catch { say('Bild nicht lesbar. Bitte JPG oder PNG wählen.'); }
+};
+
+// Initialisierung
+updateTranslatorUi();
+renderAvatarPicker();
+render();
+</script>
+</body>
+</html>
